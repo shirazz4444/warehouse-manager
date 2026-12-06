@@ -1,14 +1,16 @@
-export type Role = "ADMIN" | "RECEPTIONIST" | "HOUSEKEEPING" | "MANAGER";
+import { ID, ISODate } from "./common";
+import { Role } from "./role";
 
 // the client should never receive the password (even in its hashed state), it is stored in the database and checked on the server
-export type Employee = {
-    id: string;
+export type User = {
+    id: ID;
     email: string; // login identifier (must be unique)
     fullName: string;
     phone: string;
     role: Role;
     isActive: boolean;
-    isAvailable: boolean;
-    createdAt: string;
-    updatedAt: string;
+    // warehouses the user has access to. inventory/sales staff have one, managers may have multiple, while admins have access to all warehouses (this is empty for them).
+    assignedWarehouseIds: ID[];
+    createdAt: ISODate;
+    updatedAt: ISODate;
 };
