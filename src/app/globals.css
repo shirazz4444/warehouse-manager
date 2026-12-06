@@ -1,26 +1,93 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  /*main color palette*/
+  --background: #f4f8f8;
   --foreground: #171717;
+  --primary: #00b4d8;
+  --primary-foreground: #fff;
+  --muted: #caf0f8;
+  --muted-foreground: #4d8a9d;
+  --border: #ade8f4;
+  --card: #fff;
+
+  /*extra colors*/
+  --input: #cbdadd;
+  --destructive: #e7000b;
+  --constructive: #00e7dc;
+
+  /*status colors*/
+  --success: #15803d;
+  --warning: #b45309;
+  --info: #0369a1;
+
+  /*anything that's not a color*/
+  --header-height: 6rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-card: var(--card);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-input: var(--input);
+  --color-destructive: var(--destructive);
+  --color-constructive: var(--constructive);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+
+  --spacing-header: var(--header-height);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+main {
+  width: 100%;
+  max-width: 73.75rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 8rem;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.recharts-cartesian-grid line,
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: var(--border);
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.recharts-tooltip-cursor {
+  fill: var(--muted);
+  stroke: var(--border);
+}
+
+.recharts-default-tooltip {
+  background-color: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 0.5rem !important;
+  color: var(--foreground) !important;
+}
+
+.recharts-legend-item-text {
+  color: var(--foreground) !important;
 }
