@@ -3,7 +3,7 @@
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { ApiResponse } from "@/lib/apiResponse";
-import type { Role } from "@/types/employee";
+import type { Role } from "@/types/user";
 import Card from "@/components/ui/Card";
 
 type LoginResult = { role: Role; home: string };

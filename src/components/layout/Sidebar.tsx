@@ -15,7 +15,7 @@ import {
   Users,
   FileText,
 } from "lucide-react";
-import type { Role } from "@/types/employee";
+import type { Role } from "@/types/user";
 
 const ALL: Role[] = ["ADMIN", "MANAGER", "RECEPTIONIST", "HOUSEKEEPING"];
 const MANAGE: Role[] = ["ADMIN", "MANAGER"];

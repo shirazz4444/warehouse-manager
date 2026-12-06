@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Hotel, LogOut, Menu } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/layout/Sidebar";
-import type { Role } from "@/types/employee";
+import type { Role } from "@/types/user";
 
 type HeaderProps = {
   role: Role;
