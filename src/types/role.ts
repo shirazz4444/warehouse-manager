@@ -1,4 +1,4 @@
-import { ID, ISODate } from "./common";
+import { ID, ISODateTime } from "./common";
 
 // original roles: Admin, Warehouse Manager, Inventory Staff, Sales Staff
 // admins have access to all warehouses, while warehouse managers have access to one or more warehouses, and inventory/sales staff have access to exactly one warehouse.
@@ -6,7 +6,7 @@ import { ID, ISODate } from "./common";
 export type Role = {
     id: ID;
     name: string;
-    maxAssignedWarehouses: number; // 0 means unlimited
-    createdAt: ISODate;
-    updatedAt: ISODate;
+    maxAssignedWarehouses: number | null; // null means unlimited
+    createdAt: ISODateTime;
+    updatedAt: ISODateTime;
 };

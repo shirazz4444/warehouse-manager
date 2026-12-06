@@ -1,9 +1,9 @@
-import { ID, ISODate } from "./common";
+import { ID, ISODateTime } from "./common";
 
 export type Category = {
     id: ID;
     name: string;
     description: string | null;
-    createdAt: ISODate;
-    updatedAt: ISODate;
+    createdAt: ISODateTime;
+    updatedAt: ISODateTime;
 };
