@@ -18,8 +18,8 @@ export type User = {
     phone: string | null;
     role: Role;
     isActive: boolean;
-    // warehouses the user has access to. inventory/sales staff have one, managers may have multiple, while admins have access to all warehouses (this is empty for them).
-    assignedWarehouseIds: ID[];
+    // warehouses the user has access to. inventory/sales staff have one, managers may have multiple, while admins have access to all warehouses (this is null for them only).
+    assignedWarehouseIds: ID[] | null;
     createdAt: ISODateTime;
     updatedAt: ISODateTime;
 };
