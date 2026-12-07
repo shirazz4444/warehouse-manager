@@ -16,6 +16,8 @@ export type SalesOrderItem = {
     productSku: string;
     unitPrice: Money; // the sellingPrice of this product at the time of order
     lineTotal: Money; // unitPrice * quantity
+    createdAt: ISODateTime;
+    updatedAt: ISODateTime;
 };
 
 export type SalesOrder = {
