@@ -3,11 +3,10 @@ import { ID, ISODateTime, Money, Rate } from "./common";
 /**
  * statuses move in order (excluding CANCELLED) and cannot move backwards
  * FULFILLED and CANCELLED are considered final, and no changes can be made in these states
- * an exception to the above rules: a status change may be reverted within 24 hours of making the change
  * cancellation can be performed by both us and the customer
  */
 export type SalesOrderStatus =
-    | "DRAFT"
+    | "PENDING" // default status after the customer sends us the order
     | "CONFIRMED"
     | "FULFILLED"
     | "CANCELLED";
@@ -26,6 +25,10 @@ export type SalesOrderItem = {
     updatedAt: ISODateTime;
 };
 
+/**
+ * describes an order a customer placed for us to fulfill
+ * an order cannot be fulfilled unless the warehouse has the required number of all ordered items
+ */
 export type SalesOrder = {
     id: ID;
     orderNumber: string;
@@ -40,9 +43,13 @@ export type SalesOrder = {
     discount: Money;
     total: Money;
     notes: string | null; // issued by the customer to us
+    // action tracking
     confirmedAt: ISODateTime | null;
+    confirmedById: ID | null;
     fulfilledAt: ISODateTime | null;
+    fulfilledById: ID | null;
     cancelledAt: ISODateTime | null;
+    cancelledById: ID | null;
     createdAt: ISODateTime;
     updatedAt: ISODateTime;
 };

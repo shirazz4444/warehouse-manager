@@ -3,7 +3,6 @@ import type { ID, ISODateTime } from './common';
 /**
  * statuses move in order (excluding CANCELLED) and cannot move backwards
  * COMPLETED and CANCELLED are considered final, and no changes can be made in these states
- * an exception to the above rules: a status change may be reverted within 24 hours of making the change
  */
 export type StockTransferStatus =
     | "DRAFT"
@@ -31,8 +30,13 @@ export type StockTransfer = {
     status: StockTransferStatus;
     items: StockTransferItem[];
     notes: string | null;
+    // action tracking
+    startedAt: ISODateTime | null; // "start" means when the status became IN_PROGRESS
+    startedById: ID | null;
     completedAt: ISODateTime | null;
+    completedById: ID | null;
     cancelledAt: ISODateTime | null;
+    cancelledById: ID | null;
     createdById: ID;
     createdAt: ISODateTime;
     updatedAt: ISODateTime;

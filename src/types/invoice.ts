@@ -37,9 +37,12 @@ export type Invoice = {
     status: InvoiceStatus;
     paymentMethod: PaymentMethod | null; // null only if the payment method is not yet determined, and the invoice cannot progress to PAID in this state
     notes: string | null; // the customer may include notes, such as details for if they choose "other" as the payment method
+    // action tracking
     issuedAt: ISODateTime | null;
+    issuedById: ID | null;
     paidAt: ISODateTime | null;
     voidedAt: ISODateTime | null;
+    voidedById: ID | null;
     createdAt: ISODateTime;
     updatedAt: ISODateTime;
 };

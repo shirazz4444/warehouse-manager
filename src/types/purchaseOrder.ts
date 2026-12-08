@@ -3,13 +3,12 @@ import { ID, Money, ISODateTime, Rate } from "./common";
 /**
  * statuses move in order (excluding CANCELLED) and cannot move backwards
  * RECEIVED and CANCELLED are considered final, and no changes can be made in these states
- * an exception to the above rules: a status change may be reverted within 24 hours of making the change
  * cancellation can be performed by both us and the supplier
  */
 export type PurchaseOrderStatus =
-    | "DRAFT"
-    | "PENDING"
-    | "APPROVED"
+    | "DRAFT" // default state
+    | "PENDING" // order has been sent
+    | "APPROVED" // order has been approved by the supplier
     | "RECEIVED"
     | "CANCELLED"; // both us and the supplier may cancel an order
 
@@ -41,9 +40,14 @@ export type PurchaseOrder = {
     total: Money;
     notes: string | null; // issued by us to the supplier
     expectedAt: ISODateTime | null;
-    approvedAt: ISODateTime | null;
+    // action tracking
+    sentAt: ISODateTime | null; // "sent" means once the order has become pending, because it has been sent to the supplier
+    sentById: ID | null;
+    approvedAt: ISODateTime | null; // no ID for this one because approval is done by the supplier
     receivedAt: ISODateTime | null;
+    receivedById: ID | null;
     cancelledAt: ISODateTime | null;
+    cancelledById: ID | null;
     createdById: ID;
     createdAt: ISODateTime;
     updatedAt: ISODateTime;
