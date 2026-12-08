@@ -1,5 +1,10 @@
 import { ID, ISODateTime, Money, Rate } from "./common";
 
+/**
+ * statuses move in order (excluding VOID) and cannot move backwards
+ * PAID and VOID are considered final, and no changes can be made in these states
+ * voiding can be performed only by us, not the customer
+ */
 export type InvoiceStatus =
     | "DRAFT"
     | "ISSUED"
@@ -33,10 +38,8 @@ export type Invoice = {
     paymentMethod: PaymentMethod | null; // null only if the payment method is not yet determined, and the invoice cannot progress to PAID in this state
     notes: string | null; // the customer may include notes, such as details for if they choose "other" as the payment method
     issuedAt: ISODateTime | null;
-    issuedById: ID | null;
     paidAt: ISODateTime | null;
     voidedAt: ISODateTime | null;
-    voidedById: ID | null;
     createdAt: ISODateTime;
     updatedAt: ISODateTime;
 };

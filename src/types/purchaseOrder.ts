@@ -1,5 +1,11 @@
 import { ID, Money, ISODateTime, Rate } from "./common";
 
+/**
+ * statuses move in order (excluding CANCELLED) and cannot move backwards
+ * RECEIVED and CANCELLED are considered final, and no changes can be made in these states
+ * an exception to the above rules: a status change may be reverted within 24 hours of making the change
+ * cancellation can be performed by both us and the supplier
+ */
 export type PurchaseOrderStatus =
     | "DRAFT"
     | "PENDING"
@@ -36,11 +42,8 @@ export type PurchaseOrder = {
     total: Money;
     notes: string | null; // issued by us to the supplier
     expectedAt: ISODateTime | null;
-    approvedById: ID | null;
     approvedAt: ISODateTime | null;
-    receivedById: ID | null;
     receivedAt: ISODateTime | null;
-    cancelledById: ID | null;
     cancelledAt: ISODateTime | null;
     createdById: ID;
     createdAt: ISODateTime;

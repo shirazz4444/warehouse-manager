@@ -1,10 +1,16 @@
 import { ID, ISODateTime, Money, Rate } from "./common";
 
+/**
+ * statuses move in order (excluding CANCELLED) and cannot move backwards
+ * FULFILLED and CANCELLED are considered final, and no changes can be made in these states
+ * an exception to the above rules: a status change may be reverted within 24 hours of making the change
+ * cancellation can be performed by both us and the customer
+ */
 export type SalesOrderStatus =
     | "DRAFT"
     | "CONFIRMED"
     | "FULFILLED"
-    | "CANCELLED"; // both us and the customer may cancel an order
+    | "CANCELLED";
 
 export type SalesOrderItem = {
     id: ID;
@@ -34,11 +40,8 @@ export type SalesOrder = {
     discount: Money;
     total: Money;
     notes: string | null; // issued by the customer to us
-    confirmedById: ID | null;
     confirmedAt: ISODateTime | null;
-    fulfilledById: ID | null; // "who marked this order as fulfilled"
     fulfilledAt: ISODateTime | null;
-    cancelledById: ID | null;
     cancelledAt: ISODateTime | null;
     createdAt: ISODateTime;
     updatedAt: ISODateTime;
