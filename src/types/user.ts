@@ -5,7 +5,7 @@ import { ID, ISODateTime } from "./common";
 export type Role = {
     id: ID;
     name: string;
-    maxAssignedWarehouses: number | null; // null means unlimited
+    maxAssignedWarehouses: number | null; // null means unlimited (admin only)
     createdAt: ISODateTime;
     updatedAt: ISODateTime;
 };

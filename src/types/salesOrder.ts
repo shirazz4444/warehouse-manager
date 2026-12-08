@@ -4,7 +4,7 @@ export type SalesOrderStatus =
     | "DRAFT"
     | "CONFIRMED"
     | "FULFILLED"
-    | "CANCELLED"; // cancellation should not be reversible
+    | "CANCELLED"; // both us and the customer may cancel an order
 
 export type SalesOrderItem = {
     id: ID;
@@ -23,6 +23,7 @@ export type SalesOrderItem = {
 export type SalesOrder = {
     id: ID;
     orderNumber: string;
+    token: string; // used for public /orders/[token]; must be absolutely unique; use randomBytes(16).toString("hex") to generate
     customerId: ID | null;
     warehouseId: ID | null; // null if the order is not yet assigned to a warehouse for fulfillment, and the order cannot progress to CONFIRMED or FULFILLED in this state
     status: SalesOrderStatus;

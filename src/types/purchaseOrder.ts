@@ -5,7 +5,7 @@ export type PurchaseOrderStatus =
     | "PENDING"
     | "APPROVED"
     | "RECEIVED"
-    | "CANCELLED"; // cancellation should not be reversible
+    | "CANCELLED"; // both us and the supplier may cancel an order
 
 export type PurchaseOrderItem = {
     id: ID;

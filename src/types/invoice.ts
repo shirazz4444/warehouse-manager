@@ -4,7 +4,7 @@ export type InvoiceStatus =
     | "DRAFT"
     | "ISSUED"
     | "PAID"
-    | "VOID"; // an invoice may be voided if it were issued in error or some other circumstance that renders it invalid. this should not be reversible.
+    | "VOID"; // voiding an invoice means it was either issued in error or some other circumstance has rendered it invalid
 
 export type PaymentMethod =
     | "CASH"
@@ -12,11 +12,14 @@ export type PaymentMethod =
     | "BANK_TRANSFER"
     | "OTHER";
 
-// invoices are issued to customers to pay for their sales orders
-// the invoice should be automatically generated as a draft when a sales order is confirmed
+/**
+ * invoices are issued to customers to pay for their sales orders
+ * the invoice should be automatically generated as a draft when a sales order is confirmed
+ */
 export type Invoice = {
     id: ID;
     invoiceNumber: string;
+    token: string; // used for public /invoice/[token]; must be absolutely unique; use randomBytes(16).toString("hex") to generate
     salesOrderId: ID;
     customerId: ID;
     subtotal: Money;
