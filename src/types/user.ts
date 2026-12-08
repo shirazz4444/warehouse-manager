@@ -2,7 +2,7 @@ import { ID, ISODateTime } from "./common";
 
 // original roles: Admin, Warehouse Manager, Inventory Staff, Sales Staff
 // admins have access to all warehouses, while warehouse managers have access to one or more warehouses, and inventory/sales staff have access to exactly one warehouse.
-export type Role = {
+export type Role = { // TODO: some components use the old implementation of role and need to be fixed to support role existing as a database object instead of an enum
     id: ID;
     name: string;
     maxAssignedWarehouses: number | null; // null means unlimited (admin only)
