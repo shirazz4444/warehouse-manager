@@ -20,6 +20,7 @@ export type PaymentMethod =
 /**
  * invoices are issued to customers to pay for their sales orders
  * the invoice should be automatically generated as a draft when a sales order is confirmed
+ * status is automatically set to PAID once total = amountPaid
  */
 export type Invoice = {
     id: ID;
@@ -33,7 +34,6 @@ export type Invoice = {
     discount: Money;
     total: Money;
     amountPaid: Money;
-    balanceDue: Money;
     status: InvoiceStatus;
     paymentMethod: PaymentMethod | null; // null only if the payment method is not yet determined, and the invoice cannot progress to PAID in this state
     notes: string | null; // the customer may include notes, such as details for if they choose "other" as the payment method
