@@ -18,7 +18,6 @@ export type PurchaseOrderItem = {
     purchaseOrderId: ID;
     productId: ID;
     quantity: number; // # of units ordered
-    receivedQuantity: number; // actual # of units received (sometimes suppliers may provide shipments in multiple batches, or even just mess up and ship the wrong quantity)
     // product name/SKU and unit price are snapshots at order creation
     productName: string;
     productSku: string;
