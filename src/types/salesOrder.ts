@@ -30,7 +30,7 @@ export type SalesOrder = {
     id: ID;
     orderNumber: string;
     token: string; // used for public /orders/[token]; must be absolutely unique; use randomBytes(16).toString("hex") to generate
-    customerId: ID | null;
+    customerId: ID;
     warehouseId: ID | null; // null if the order is not yet assigned to a warehouse for fulfillment, and the order cannot progress to CONFIRMED or FULFILLED in this state
     status: SalesOrderStatus;
     items: SalesOrderItem[];

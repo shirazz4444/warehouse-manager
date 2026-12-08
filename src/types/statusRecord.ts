@@ -22,7 +22,7 @@ export type StatusRecordStatuses =
  */
 export type StatusRecord = {
     id: ID;
-    reference: StatusRecordReference;
+    referenceType: StatusRecordReference;
     referenceId: ID; // ID of the changed object based on reference
     actorId: ID; // ID of the user that made/caused this change
     // newStatus and prevStatus should only be allowed to be statuses valid for the category, e.g. a PURCHASE_ORDER category means the statuses must pull from PurchaseOrderStatus
