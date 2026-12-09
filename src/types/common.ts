@@ -1,7 +1,8 @@
 /**
- * defines shared data types for consistency and readability
- * serves as a sort of index for removing ambiguity in certain data types
+ * serves as a sort of index for removing ambiguity and improving readability for some data fields and types
  * for example, ISODate and ISODateTime are both strings, but they have different formats and meanings, so we define them as separate types to avoid confusion
+ * of course, single-line comments could do the same thing, but i would rather not have to comment "the money value is in cents" or "ISO 8601 date-time" for every single relevant field
+ * does not actually provide any real benefit at runtime
  */
 
 export type ID = string;
