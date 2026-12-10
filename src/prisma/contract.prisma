@@ -1,21 +1,443 @@
 // use prisma-8
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum Role {
+  @@type("pg/text@1")
+  ADMIN
+  WAREHOUSE_MANAGER
+  INVENTORY_STAFF
+  SALES_STAFF
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
+enum PurchaseOrderStatus {
+  @@type("pg/text@1")
+  DRAFT
+  PENDING
+  APPROVED
+  RECEIVED
+  CANCELLED
+}
+
+enum SalesOrderStatus {
+  @@type("pg/text@1")
+  PENDING
+  CONFIRMED
+  FULFILLED
+  CANCELLED
+}
+
+enum InvoiceStatus {
+  @@type("pg/text@1")
+  DRAFT
+  ISSUED
+  PAID
+  VOID
+}
+
+enum PaymentMethod {
+  @@type("pg/text@1")
+  CASH
+  CARD
+  BANK_TRANSFER
+  OTHER
+}
+
+enum StockReferenceType {
+  @@type("pg/text@1")
+  MANUAL
+  PURCHASE_ORDER
+  SALES_ORDER
+  STOCK_TRANSFER
+}
+
+enum StockTransactionType {
+  @@type("pg/text@1")
+  IN
+  OUT
+}
+
+enum StockTransferStatus {
+  @@type("pg/text@1")
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @onCreate(uuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         Role
+  isActive     Boolean  @default(true)
+  createdAt    temporal.CreatedAt
+  updatedAt    temporal.UpdatedAt
+
+  warehouseAssignments WarehouseUser[]
+  createdPurchaseOrders PurchaseOrder[] @relation("PurchaseOrderCreator")
+  sentPurchaseOrders    PurchaseOrder[] @relation("PurchaseOrderSender")
+  receivedPurchaseOrders PurchaseOrder[] @relation("PurchaseOrderReceiver")
+  cancelledPurchaseOrders PurchaseOrder[] @relation("PurchaseOrderCanceller")
+  confirmedSalesOrders  SalesOrder[] @relation("SalesOrderConfirmer")
+  fulfilledSalesOrders  SalesOrder[] @relation("SalesOrderFulfiller")
+  cancelledSalesOrders  SalesOrder[] @relation("SalesOrderCanceller")
+  createdStockTransfers StockTransfer[] @relation("StockTransferCreator")
+  startedStockTransfers StockTransfer[] @relation("StockTransferStarter")
+  completedStockTransfers StockTransfer[] @relation("StockTransferCompleter")
+  cancelledStockTransfers StockTransfer[] @relation("StockTransferCanceller")
+  stockTransactions     StockTransaction[]
+  issuedInvoices        Invoice[] @relation("InvoiceIssuer")
+  voidedInvoices        Invoice[] @relation("InvoiceVoider")
+}
+
+model Warehouse {
+  id        String   @id @onCreate(uuid())
+  name      String
+  address   String
+  isActive  Boolean  @default(true)
+  createdAt temporal.CreatedAt
   updatedAt temporal.UpdatedAt
+
+  userAssignments WarehouseUser[]
+  inventory       WarehouseInventory[]
+  purchaseOrders  PurchaseOrder[]
+  salesOrders     SalesOrder[]
+  sourceTransfers StockTransfer[] @relation("TransferSource")
+  destinationTransfers StockTransfer[] @relation("TransferDestination")
+  stockTransactions StockTransaction[]
+
+  @@index([isActive])
+}
+
+model WarehouseUser {
+  id          String @id @onCreate(uuid())
+  userId      String
+  warehouseId String
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, warehouseId])
+  @@index([warehouseId])
+}
+
+model Category {
+  id          String   @id @onCreate(uuid())
+  name        String   @unique
+  description String?
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
+
+  products Product[]
+}
+
+model Supplier {
+  id           String   @id @onCreate(uuid())
+  companyName  String
+  contactPerson String
+  email        String
+  phone        String
+  address      String
+  isActive     Boolean  @default(true)
+  createdAt    temporal.CreatedAt
+  updatedAt    temporal.UpdatedAt
+
+  products       Product[]
+  purchaseOrders PurchaseOrder[]
+
+  @@index([isActive])
+}
+
+model Product {
+  id          String   @id @onCreate(uuid())
+  name        String
+  categoryId  String
+  supplierId  String
+  sku         String   @unique
+  barcode     String?  @unique
+  costPrice   Int
+  sellingPrice Int
+  description String?
+  imageUrl    String?
+  isActive    Boolean  @default(true)
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
+
+  category      Category             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  supplier      Supplier             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  inventory     WarehouseInventory[]
+  purchaseOrderItems PurchaseOrderItem[]
+  salesOrderItems    SalesOrderItem[]
+  stockTransferItems StockTransferItem[]
+  stockTransactions  StockTransaction[]
+
+  @@index([categoryId])
+  @@index([supplierId])
+  @@index([isActive])
+  @@check(expression: sql`"costPrice" >= 0 AND "sellingPrice" >= 0`, name: "product_prices_nonnegative")
+}
+
+model WarehouseInventory {
+  id          String   @id @onCreate(uuid())
+  warehouseId String
+  productId   String
+  quantity    Int      @default(0)
+  minimumStock Int     @default(0)
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
+
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([warehouseId, productId])
+  @@index([productId])
+  @@check(expression: sql`"quantity" >= 0 AND "minimumStock" >= 0`, name: "warehouse_inventory_nonnegative")
+}
+
+model Customer {
+  id        String   @id @onCreate(uuid())
+  name      String
+  email     String
+  phone     String?
+  address   String?
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  salesOrders SalesOrder[]
+  invoices    Invoice[]
+
+  @@index([email])
+}
+
+model PurchaseOrder {
+  id          String             @id @onCreate(uuid())
+  orderNumber String             @unique
+  supplierId  String
+  warehouseId String
+  status      PurchaseOrderStatus @default(DRAFT)
+  subtotal    Int
+  taxRate     Float
+  taxAmount   Int
+  discountRate Float
+  discountAmount Int
+  total       Int
+  notes       String?
+  expectedAt  DateTime?
+  sentAt      DateTime?
+  sentById    String?
+  approvedAt  DateTime?
+  receivedAt  DateTime?
+  receivedById String?
+  cancelledAt DateTime?
+  cancelledById String?
+  createdById String
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
+
+  supplier   Supplier  @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouse  Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  sentBy     User?     @relation("PurchaseOrderSender", fields: [sentById], references: [id], onDelete: Restrict)
+  receivedBy User?     @relation("PurchaseOrderReceiver", fields: [receivedById], references: [id], onDelete: Restrict)
+  cancelledBy User?    @relation("PurchaseOrderCanceller", fields: [cancelledById], references: [id], onDelete: Restrict)
+  createdBy  User      @relation("PurchaseOrderCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  items      PurchaseOrderItem[]
+
+  @@index([supplierId])
+  @@index([warehouseId])
+  @@index([status])
+  @@index([createdAt])
+  @@check(expression: sql`"subtotal" >= 0 AND "taxAmount" >= 0 AND "discountAmount" >= 0 AND "total" >= 0`, name: "purchase_order_amounts_nonnegative")
+  @@check(expression: sql`"taxRate" >= 0 AND "taxRate" <= 1 AND "discountRate" >= 0 AND "discountRate" <= 1`, name: "purchase_order_rates_valid")
+  @@check(expression: sql`"total" = "subtotal" + "taxAmount" - "discountAmount"`, name: "purchase_order_total_matches_amounts")
+}
+
+model PurchaseOrderItem {
+  id             String   @id @onCreate(uuid())
+  purchaseOrderId String
+  productId      String
+  quantity       Int
+  productName    String
+  productSku     String
+  unitPrice      Int
+  createdAt      temporal.CreatedAt
+  updatedAt      temporal.UpdatedAt
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product       Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([productId])
+  @@check(expression: sql`"quantity" > 0 AND "unitPrice" >= 0`, name: "purchase_order_item_values_valid")
+}
+
+model SalesOrder {
+  id          String           @id @onCreate(uuid())
+  orderNumber String           @unique
+  token       String           @unique
+  customerId  String
+  warehouseId String?
+  status      SalesOrderStatus @default(PENDING)
+  subtotal    Int
+  taxRate     Float
+  taxAmount   Int
+  discountRate Float
+  discountAmount Int
+  total       Int
+  notes       String?
+  confirmedAt DateTime?
+  confirmedById String?
+  fulfilledAt DateTime?
+  fulfilledById String?
+  cancelledAt DateTime?
+  cancelledById String?
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
+
+  customer    Customer  @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  warehouse   Warehouse? @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  confirmedBy User?     @relation("SalesOrderConfirmer", fields: [confirmedById], references: [id], onDelete: Restrict)
+  fulfilledBy User?     @relation("SalesOrderFulfiller", fields: [fulfilledById], references: [id], onDelete: Restrict)
+  cancelledBy User?     @relation("SalesOrderCanceller", fields: [cancelledById], references: [id], onDelete: Restrict)
+  items       SalesOrderItem[]
+  invoice     Invoice?
+
+  @@index([customerId])
+  @@index([warehouseId])
+  @@index([status])
+  @@index([createdAt])
+  @@check(expression: sql`"subtotal" >= 0 AND "taxAmount" >= 0 AND "discountAmount" >= 0 AND "total" >= 0`, name: "sales_order_amounts_nonnegative")
+  @@check(expression: sql`"taxRate" >= 0 AND "taxRate" <= 1 AND "discountRate" >= 0 AND "discountRate" <= 1`, name: "sales_order_rates_valid")
+  @@check(expression: sql`"total" = "subtotal" + "taxAmount" - "discountAmount"`, name: "sales_order_total_matches_amounts")
+}
+
+model SalesOrderItem {
+  id           String   @id @onCreate(uuid())
+  salesOrderId String
+  productId    String
+  quantity     Int
+  productName  String
+  productSku   String
+  unitPrice    Int
+  createdAt    temporal.CreatedAt
+  updatedAt    temporal.UpdatedAt
+
+  salesOrder SalesOrder @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([productId])
+  @@check(expression: sql`"quantity" > 0 AND "unitPrice" >= 0`, name: "sales_order_item_values_valid")
+}
+
+model Invoice {
+  id            String        @id @onCreate(uuid())
+  invoiceNumber String        @unique
+  token         String        @unique
+  salesOrderId  String        @unique
+  customerId    String
+  subtotal      Int
+  taxRate       Float
+  taxAmount     Int
+  discountRate  Float
+  discountAmount Int
+  total         Int
+  amountPaid    Int           @default(0)
+  status        InvoiceStatus @default(DRAFT)
+  paymentMethod PaymentMethod?
+  notes         String?
+  issuedAt      DateTime?
+  issuedById    String?
+  paidAt        DateTime?
+  voidedAt      DateTime?
+  voidedById    String?
+  createdAt     temporal.CreatedAt
+  updatedAt     temporal.UpdatedAt
+
+  salesOrder SalesOrder @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
+  customer   Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  issuedBy   User?      @relation("InvoiceIssuer", fields: [issuedById], references: [id], onDelete: Restrict)
+  voidedBy   User?      @relation("InvoiceVoider", fields: [voidedById], references: [id], onDelete: Restrict)
+
+  @@index([customerId])
+  @@index([status])
+  @@index([createdAt])
+  @@check(expression: sql`"subtotal" >= 0 AND "taxAmount" >= 0 AND "discountAmount" >= 0 AND "total" >= 0 AND "amountPaid" >= 0 AND "amountPaid" <= "total"`, name: "invoice_amounts_valid")
+  @@check(expression: sql`"taxRate" >= 0 AND "taxRate" <= 1 AND "discountRate" >= 0 AND "discountRate" <= 1`, name: "invoice_rates_valid")
+  @@check(expression: sql`"total" = "subtotal" + "taxAmount" - "discountAmount"`, name: "invoice_total_matches_amounts")
+  @@check(expression: sql`"status" <> 'PAID' OR "amountPaid" = "total"`, name: "paid_invoice_is_fully_paid")
+  @@check(expression: sql`"status" <> 'PAID' OR "paymentMethod" IS NOT NULL`, name: "paid_invoice_requires_payment_method")
+}
+
+model StockTransfer {
+  id                   String              @id @onCreate(uuid())
+  transferNumber       String              @unique
+  sourceWarehouseId    String
+  destinationWarehouseId String
+  status               StockTransferStatus @default(DRAFT)
+  notes                String?
+  startedAt            DateTime?
+  startedById          String?
+  completedAt          DateTime?
+  completedById        String?
+  cancelledAt          DateTime?
+  cancelledById        String?
+  createdById          String
+  createdAt            temporal.CreatedAt
+  updatedAt            temporal.UpdatedAt
+
+  sourceWarehouse      Warehouse @relation("TransferSource", fields: [sourceWarehouseId], references: [id], onDelete: Restrict)
+  destinationWarehouse Warehouse @relation("TransferDestination", fields: [destinationWarehouseId], references: [id], onDelete: Restrict)
+  startedBy            User?     @relation("StockTransferStarter", fields: [startedById], references: [id], onDelete: Restrict)
+  completedBy          User?     @relation("StockTransferCompleter", fields: [completedById], references: [id], onDelete: Restrict)
+  cancelledBy          User?     @relation("StockTransferCanceller", fields: [cancelledById], references: [id], onDelete: Restrict)
+  createdBy            User      @relation("StockTransferCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  items                StockTransferItem[]
+
+  @@index([sourceWarehouseId])
+  @@index([destinationWarehouseId])
+  @@index([status])
+  @@check(expression: sql`"sourceWarehouseId" <> "destinationWarehouseId"`, name: "stock_transfer_warehouses_differ")
+}
+
+model StockTransferItem {
+  id             String   @id @onCreate(uuid())
+  stockTransferId String
+  productId      String
+  quantity       Int
+  productName    String
+  productSku     String
+  createdAt      temporal.CreatedAt
+  updatedAt      temporal.UpdatedAt
+
+  stockTransfer StockTransfer @relation(fields: [stockTransferId], references: [id], onDelete: Cascade)
+  product       Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([productId])
+  @@check(expression: sql`"quantity" > 0`, name: "stock_transfer_item_quantity_positive")
+}
+
+model StockTransaction {
+  id              String              @id @onCreate(uuid())
+  warehouseId     String
+  productId       String
+  referenceType   StockReferenceType
+  referenceId     String?
+  transactionType StockTransactionType
+  quantity        Int
+  quantityBefore  Int
+  quantityAfter   Int
+  actorId         String
+  reason          String?
+  createdAt       temporal.CreatedAt
+
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  actor     User      @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([warehouseId, productId, createdAt])
+  @@index([referenceType, referenceId])
+  @@index([actorId])
+  @@check(expression: sql`"quantity" <> 0 AND "quantityBefore" >= 0 AND "quantityAfter" >= 0 AND "quantityAfter" = "quantityBefore" + "quantity"`, name: "stock_transaction_quantities_valid")
+  @@check(expression: sql`("transactionType" = 'IN' AND "quantity" > 0) OR ("transactionType" = 'OUT' AND "quantity" < 0)`, name: "stock_transaction_sign_matches_type")
+  @@check(expression: sql`("referenceType" = 'MANUAL' AND "referenceId" IS NULL AND "reason" IS NOT NULL AND length(trim("reason")) > 0) OR ("referenceType" <> 'MANUAL' AND "referenceId" IS NOT NULL AND "reason" IS NULL)`, name: "stock_transaction_reference_valid")
+  @@check(expression: sql`("referenceType" <> 'PURCHASE_ORDER' OR "transactionType" = 'IN') AND ("referenceType" <> 'SALES_ORDER' OR "transactionType" = 'OUT')`, name: "stock_transaction_reference_direction_valid")
 }
