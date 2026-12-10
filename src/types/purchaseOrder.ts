@@ -13,7 +13,7 @@ export type PurchaseOrderStatus =
     | "PENDING" // order has been sent
     | "APPROVED" // order has been approved by the supplier
     | "RECEIVED"
-    | "CANCELLED"; // both us and the supplier may cancel an order
+    | "CANCELLED";
 
 export type PurchaseOrderItem = {
     id: string;
