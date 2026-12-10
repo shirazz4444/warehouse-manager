@@ -1,4 +1,9 @@
-import { ID, ISODateTime, Money, Rate } from "./common";
+import { ID, ISODateTime } from "./common";
+/**
+ * unless otherwise noted:
+ * money values are in total cents (e.g. 2000 = $20.00)
+ * dates/timestamps use ISO 8601 date-time
+ */
 
 /**
  * statuses move in order (excluding VOID) and cannot move backwards
@@ -28,12 +33,12 @@ export type Invoice = {
     token: string; // used for public /invoice/[token]; must be absolutely unique; use randomBytes(16).toString("hex") to generate
     salesOrderId: ID;
     customerId: ID;
-    subtotal: Money;
-    taxRate: Rate;
-    taxAmount: Money;
-    discount: Money;
-    total: Money;
-    amountPaid: Money;
+    subtotal: number;
+    taxRate: number; // percentage expressed as a decimal, e.g. 0.07 = 7% rate
+    taxAmount: number;
+    discount: number;
+    total: number;
+    amountPaid: number;
     status: InvoiceStatus;
     paymentMethod: PaymentMethod | null; // null only if the payment method is not yet determined, and the invoice cannot progress to PAID in this state
     notes: string | null; // the customer may include notes, such as details for if they choose "other" as the payment method

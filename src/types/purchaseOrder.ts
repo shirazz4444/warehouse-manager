@@ -1,4 +1,9 @@
-import { ID, Money, ISODateTime, Rate } from "./common";
+import { ID, ISODateTime } from "./common";
+/**
+ * unless otherwise noted:
+ * money values are in total cents (e.g. 2000 = $20.00)
+ * dates/timestamps use ISO 8601 date-time
+ */
 
 /**
  * statuses move in order (excluding CANCELLED) and cannot move backwards
@@ -20,12 +25,15 @@ export type PurchaseOrderItem = {
     // product name/SKU and unit price are snapshots at order creation
     productName: string;
     productSku: string;
-    unitPrice: Money; // the costPrice of this product at the time of order
-    lineTotal: Money; // unitPrice * quantity
+    unitPrice: string; // the costPrice of this product at the time of order
+    lineTotal: string; // unitPrice * quantity
     createdAt: ISODateTime;
     updatedAt: ISODateTime;
 };
 
+/**
+ * describes a purchase made by us to a supplier, for the purpose of stocking a warehouse
+ */
 export type PurchaseOrder = {
     id: ID;
     orderNumber: string;
@@ -33,11 +41,11 @@ export type PurchaseOrder = {
     warehouseId: ID;
     status: PurchaseOrderStatus;
     items: PurchaseOrderItem[];
-    subtotal: Money;
-    taxRate: Rate;
-    taxAmount: Money; // the actual tax amount calculated based on the subtotal and tax rate
-    discount: Money;
-    total: Money;
+    subtotal: string;
+    taxRate: number; // percentage expressed as a decimal, e.g. 0.07 = 7% rate
+    taxAmount: string; // the actual tax amount calculated based on the subtotal and tax rate
+    discount: string;
+    total: string;
     notes: string | null; // issued by us to the supplier
     expectedAt: ISODateTime | null;
     // action tracking
