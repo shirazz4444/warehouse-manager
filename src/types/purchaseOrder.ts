@@ -7,7 +7,6 @@
 /**
  * statuses move in order (excluding CANCELLED) and cannot move backwards
  * RECEIVED and CANCELLED are considered final, and no changes can be made in these states
- * cancellation can be performed by both us and the supplier
  */
 export type PurchaseOrderStatus =
     | "DRAFT" // default state
