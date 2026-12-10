@@ -1,11 +1,12 @@
-import { ID, ISODateTime } from "./common";
-
+/**
+ * identification and contact information for a customer
+ */
 export type Customer = {
-    id: ID;
+    id: string;
     name: string;
     email: string;
     phone: string | null;
     address: string | null;
-    createdAt: ISODateTime;
-    updatedAt: ISODateTime;
+    createdAt: string;
+    updatedAt: string;
 };

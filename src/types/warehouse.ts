@@ -1,10 +1,8 @@
-import { ID, ISODateTime } from "./common";
-
 export type Warehouse = {
-    id: ID;
+    id: string;
     name: string; // e.g Warehouse 11 or West Produce Distributor
     address: string;
     isActive: boolean;
-    createdAt: ISODateTime;
-    updatedAt: ISODateTime;
+    createdAt: string;
+    updatedAt: string;
 };

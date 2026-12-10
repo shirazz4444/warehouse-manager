@@ -1,5 +1,3 @@
-import type { ID, ISODateTime } from './common';
-
 export type StockReferenceType =
     | "MANUAL" // e.g. stock is received via donation (IN), recount reveals more/less stock than records indicate (IN/OUT), damaged/expired goods being thrown out (OUT)
     | "PURCHASE_ORDER"
@@ -12,14 +10,14 @@ export type StockTransactionType =
 
 // all independent fields of a StockTransaction
 type StockTransactionBase = {
-    id: ID;
-    warehouseId: ID;
-    productId: ID;
+    id: string;
+    warehouseId: string;
+    productId: string;
     quantity: number; // describes the change in stock; should never be 0, and must be positive if transactionType is IN or negative if transactionType is OUT
     quantityBefore: number;
     quantityAfter: number; // quantityBefore + quantity
-    actorId: ID; // whoever performed the action (e.g. marking a purchase order as received) that caused this record to be created
-    createdAt: ISODateTime;
+    actorId: string; // whoever performed the action (e.g. marking a purchase order as received) that caused this record to be created
+    createdAt: string;
     // records should not be editable, so no updatedAt
 };
 
@@ -38,19 +36,19 @@ export type StockTransaction =
     })
     | (StockTransactionBase & {
         referenceType: "PURCHASE_ORDER";
-        referenceId: ID;
+        referenceId: string;
         transactionType: "IN";
         reason: null;
     })
     | (StockTransactionBase & {
         referenceType: "SALES_ORDER";
-        referenceId: ID;
+        referenceId: string;
         transactionType: "OUT";
         reason: null;
     })
     | (StockTransactionBase & {
         referenceType: "STOCK_TRANSFER";
-        referenceId: ID;
+        referenceId: string;
         transactionType: StockTransactionType;
         reason: null;
     });

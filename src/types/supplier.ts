@@ -1,13 +1,15 @@
-import type { ID, ISODateTime } from './common';
-
+/**
+ * identification and contact information for a supplier
+ * suppliers are who we purchase products from to stock the warehouses
+ */
 export type Supplier = {
-    id: ID;
+    id: string;
     companyName: string;
     contactPerson: string;
     email: string;
     phone: string;
     address: string;
     isActive: boolean;
-    createdAt: ISODateTime;
-    updatedAt: ISODateTime;
+    createdAt: string;
+    updatedAt: string;
 };

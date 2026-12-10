@@ -1,4 +1,3 @@
-import { ID, ISODateTime } from "./common";
 /**
  * unless otherwise noted:
  * money values are in total cents (e.g. 2000 = $20.00)
@@ -28,11 +27,11 @@ export type PaymentMethod =
  * status is automatically set to PAID once total = amountPaid
  */
 export type Invoice = {
-    id: ID;
+    id: string;
     invoiceNumber: string;
     token: string; // used for public /invoice/[token]; must be absolutely unique; use randomBytes(16).toString("hex") to generate
-    salesOrderId: ID;
-    customerId: ID;
+    salesOrderId: string;
+    customerId: string;
     subtotal: number;
     taxRate: number; // percentage expressed as a decimal, e.g. 0.07 = 7% rate
     taxAmount: number;
@@ -43,11 +42,11 @@ export type Invoice = {
     paymentMethod: PaymentMethod | null; // null only if the payment method is not yet determined, and the invoice cannot progress to PAID in this state
     notes: string | null; // the customer may include notes, such as details for if they choose "other" as the payment method
     // action tracking
-    issuedAt: ISODateTime | null;
-    issuedById: ID | null;
-    paidAt: ISODateTime | null;
-    voidedAt: ISODateTime | null;
-    voidedById: ID | null;
-    createdAt: ISODateTime;
-    updatedAt: ISODateTime;
+    issuedAt: string | null;
+    issuedById: string | null;
+    paidAt: string | null;
+    voidedAt: string | null;
+    voidedById: string | null;
+    createdAt: string;
+    updatedAt: string;
 };

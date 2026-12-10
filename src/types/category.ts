@@ -1,9 +1,10 @@
-import { ID, ISODateTime } from "./common";
-
+/**
+ * all products fall into a category
+ */
 export type Category = {
-    id: ID;
+    id: string;
     name: string;
     description: string | null;
-    createdAt: ISODateTime;
-    updatedAt: ISODateTime;
+    createdAt: string;
+    updatedAt: string;
 };

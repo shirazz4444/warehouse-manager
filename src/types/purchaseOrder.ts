@@ -1,4 +1,3 @@
-import { ID, ISODateTime } from "./common";
 /**
  * unless otherwise noted:
  * money values are in total cents (e.g. 2000 = $20.00)
@@ -18,27 +17,27 @@ export type PurchaseOrderStatus =
     | "CANCELLED"; // both us and the supplier may cancel an order
 
 export type PurchaseOrderItem = {
-    id: ID;
-    purchaseOrderId: ID;
-    productId: ID;
+    id: string;
+    purchaseOrderId: string;
+    productId: string;
     quantity: number; // # of units ordered
     // product name/SKU and unit price are snapshots at order creation
     productName: string;
     productSku: string;
     unitPrice: string; // the costPrice of this product at the time of order
     lineTotal: string; // unitPrice * quantity
-    createdAt: ISODateTime;
-    updatedAt: ISODateTime;
+    createdAt: string;
+    updatedAt: string;
 };
 
 /**
  * describes a purchase made by us to a supplier, for the purpose of stocking a warehouse
  */
 export type PurchaseOrder = {
-    id: ID;
+    id: string;
     orderNumber: string;
-    supplierId: ID;
-    warehouseId: ID;
+    supplierId: string;
+    warehouseId: string;
     status: PurchaseOrderStatus;
     items: PurchaseOrderItem[];
     subtotal: string;
@@ -47,16 +46,16 @@ export type PurchaseOrder = {
     discount: string;
     total: string;
     notes: string | null; // issued by us to the supplier
-    expectedAt: ISODateTime | null;
+    expectedAt: string | null;
     // action tracking
-    sentAt: ISODateTime | null; // "sent" means once the order has become pending, because it has been sent to the supplier
-    sentById: ID | null;
-    approvedAt: ISODateTime | null; // no ID for this one because approval is done by the supplier
-    receivedAt: ISODateTime | null;
-    receivedById: ID | null;
-    cancelledAt: ISODateTime | null;
-    cancelledById: ID | null;
-    createdById: ID;
-    createdAt: ISODateTime;
-    updatedAt: ISODateTime;
+    sentAt: string | null; // "sent" means once the order has become pending, because it has been sent to the supplier
+    sentById: string | null;
+    approvedAt: string | null; // no ID for this one because approval is done by the supplier
+    receivedAt: string | null;
+    receivedById: string | null;
+    cancelledAt: string | null;
+    cancelledById: string | null;
+    createdById: string;
+    createdAt: string;
+    updatedAt: string;
 };

@@ -1,5 +1,3 @@
-import type { ID, ISODateTime } from './common';
-
 /**
  * statuses move in order (excluding CANCELLED) and cannot move backwards
  * COMPLETED and CANCELLED are considered final, and no changes can be made in these states
@@ -11,33 +9,37 @@ export type StockTransferStatus =
     | "CANCELLED";
 
 export type StockTransferItem = {
-    id: ID;
-    stockTransferId: ID;
-    productId: ID;
+    id: string;
+    stockTransferId: string;
+    productId: string;
     quantity: number;
     // product name/SKU are snapshots
     productName: string;
     productSku: string;
-    createdAt: ISODateTime;
-    updatedAt: ISODateTime;
+    createdAt: string;
+    updatedAt: string;
 };
 
+/**
+ * product stock may be transferred between warehouses
+ * this object defines the details included/required for that to take place
+ */
 export type StockTransfer = {
-    id: ID;
+    id: string;
     transferNumber: string;
-    sourceWarehouseId: ID;
-    destinationWarehouseId: ID;
+    sourceWarehouseId: string;
+    destinationWarehouseId: string;
     status: StockTransferStatus;
     items: StockTransferItem[];
     notes: string | null;
     // action tracking
-    startedAt: ISODateTime | null; // "start" means when the status became IN_PROGRESS
-    startedById: ID | null;
-    completedAt: ISODateTime | null;
-    completedById: ID | null;
-    cancelledAt: ISODateTime | null;
-    cancelledById: ID | null;
-    createdById: ID;
-    createdAt: ISODateTime;
-    updatedAt: ISODateTime;
+    startedAt: string | null; // "start" means when the status became IN_PROGRESS
+    startedById: string | null;
+    completedAt: string | null;
+    completedById: string | null;
+    cancelledAt: string | null;
+    cancelledById: string | null;
+    createdById: string;
+    createdAt: string;
+    updatedAt: string;
 };
