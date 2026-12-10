@@ -1,6 +1,6 @@
 /**
  * unless otherwise noted:
- * money values are in total cents (e.g. 2000 = $20.00)
+ * money values are in total cents (integer) (e.g. 2000 = $20.00)
  * dates/timestamps use ISO 8601 date-time
  */
 
@@ -24,8 +24,7 @@ export type PurchaseOrderItem = {
     // product name/SKU and unit price are snapshots at order creation
     productName: string;
     productSku: string;
-    unitPrice: string; // the costPrice of this product at the time of order
-    lineTotal: string; // unitPrice * quantity
+    unitPrice: number; // the costPrice of this product at the time of order
     createdAt: string;
     updatedAt: string;
 };
@@ -40,11 +39,12 @@ export type PurchaseOrder = {
     warehouseId: string;
     status: PurchaseOrderStatus;
     items: PurchaseOrderItem[];
-    subtotal: string;
+    subtotal: number;
     taxRate: number; // percentage expressed as a decimal, e.g. 0.07 = 7% rate
-    taxAmount: string; // the actual tax amount calculated based on the subtotal and tax rate
-    discount: string;
-    total: string;
+    taxAmount: number; // subtotal * taxRate (rounded up)
+    discountRate: number; // also a percentage like taxRate
+    discountAmount: number; // subtotal * discountRate (rounded down)
+    total: number;
     notes: string | null; // issued by us to the supplier
     expectedAt: string | null;
     // action tracking

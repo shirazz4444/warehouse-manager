@@ -1,6 +1,6 @@
 /**
  * unless otherwise noted:
- * money values are in total cents (e.g. 2000 = $20.00)
+ * money values are in total cents (integer) (e.g. 2000 = $20.00)
  * dates/timestamps use ISO 8601 date-time
  */
 

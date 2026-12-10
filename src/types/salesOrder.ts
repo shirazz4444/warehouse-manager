@@ -1,6 +1,6 @@
 /**
  * unless otherwise noted:
- * money values are in total cents (e.g. 2000 = $20.00)
+ * money values are in total cents (integer) (e.g. 2000 = $20.00)
  * dates/timestamps use ISO 8601 date-time
  */
 
@@ -23,8 +23,7 @@ export type SalesOrderItem = {
     // product name/SKU and unit price are snapshots at order creation
     productName: string;
     productSku: string;
-    unitPrice: string; // the sellingPrice of this product at the time of order
-    lineTotal: string; // unitPrice * quantity
+    unitPrice: number; // the sellingPrice of this product at the time of order
     createdAt: string;
     updatedAt: string;
 };
@@ -41,11 +40,12 @@ export type SalesOrder = {
     warehouseId: string | null; // null if the order is not yet assigned to a warehouse for fulfillment, and the order cannot progress to CONFIRMED or FULFILLED in this state
     status: SalesOrderStatus;
     items: SalesOrderItem[];
-    subtotal: string;
+    subtotal: number;
     taxRate: number; // percentage expressed as a decimal, e.g. 0.07 = 7% rate
-    taxAmount: string;
-    discount: string;
-    total: string;
+    taxAmount: number; // subtotal * taxRate (rounded up)
+    discountRate: number; // also a percentage like taxRate
+    discountAmount: number; // subtotal * discountRate (rounded down)
+    total: number;
     notes: string | null; // issued by the customer to us
     // action tracking
     confirmedAt: string | null;
