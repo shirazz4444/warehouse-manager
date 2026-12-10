@@ -17,9 +17,14 @@ import {
 } from "lucide-react";
 import type { Role } from "@/types/user";
 
-const ALL: Role[] = ["ADMIN", "MANAGER", "RECEPTIONIST", "HOUSEKEEPING"];
-const MANAGE: Role[] = ["ADMIN", "MANAGER"];
-const FRONT_DESK: Role[] = ["ADMIN", "MANAGER", "RECEPTIONIST"];
+const ALL: Role[] = [
+  "ADMIN",
+  "WAREHOUSE_MANAGER",
+  "INVENTORY_STAFF",
+  "SALES_STAFF",
+];
+const MANAGE: Role[] = ["ADMIN", "WAREHOUSE_MANAGER"];
+const FRONT_DESK: Role[] = ["ADMIN", "WAREHOUSE_MANAGER", "INVENTORY_STAFF"];
 
 const links = [
   {

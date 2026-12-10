@@ -13,9 +13,9 @@ type HeaderProps = {
 
 const ROLE_LABELS: Record<Role, string> = {
   ADMIN: "Admin",
-  MANAGER: "Manager",
-  RECEPTIONIST: "Receptionist",
-  HOUSEKEEPING: "Housekeeper",
+  WAREHOUSE_MANAGER: "Warehouse Manager",
+  INVENTORY_STAFF: "Inventory Staff",
+  SALES_STAFF: "Sales Staff",
 };
 
 export default function Header({ role }: HeaderProps) {
