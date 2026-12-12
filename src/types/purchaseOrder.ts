@@ -7,6 +7,7 @@
 /**
  * statuses move in order (excluding CANCELLED) and cannot move backwards
  * RECEIVED and CANCELLED are considered final, and no changes can be made in these states
+ * the exception is paidAt and paidById which can only be set once the status is RECEIVED
  */
 export type PurchaseOrderStatus =
     | "DRAFT" // default state
@@ -44,7 +45,6 @@ export type PurchaseOrder = {
     discountRate: number; // also a percentage like taxRate
     discountAmount: number; // subtotal * discountRate (rounded down)
     total: number;
-    isPaid: boolean;
     notes: string | null; // issued by us to the supplier
     expectedAt: string | null;
     // action tracking
