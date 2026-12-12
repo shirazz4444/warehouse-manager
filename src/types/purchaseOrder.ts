@@ -19,7 +19,7 @@ export type PurchaseOrderItem = {
     id: string;
     purchaseOrderId: string;
     productId: string;
-    quantity: number; // # of units ordered
+    quantity: number; // # of units ordered; when the order status becomes RECEIVED, this value should be added to the warehouse's inventory for this product
     // product name/SKU and unit price are snapshots at order creation
     productName: string;
     productSku: string;
@@ -44,6 +44,7 @@ export type PurchaseOrder = {
     discountRate: number; // also a percentage like taxRate
     discountAmount: number; // subtotal * discountRate (rounded down)
     total: number;
+    isPaid: boolean;
     notes: string | null; // issued by us to the supplier
     expectedAt: string | null;
     // action tracking
@@ -54,6 +55,8 @@ export type PurchaseOrder = {
     receivedById: string | null;
     cancelledAt: string | null;
     cancelledById: string | null;
+    paidAt: string | null; // paidAt and paidById should only be settable if the status is RECEIVED
+    paidById: string | null;
     createdById: string;
     createdAt: string;
     updatedAt: string;

@@ -12,7 +12,7 @@ export type StockTransferItem = {
     id: string;
     stockTransferId: string;
     productId: string;
-    quantity: number;
+    quantity: number; // # of units being transferred; when the order status becomes COMPLETED, respectively add/deduct this value to/from the destination/source warehouse inventories
     // product name/SKU are snapshots
     productName: string;
     productSku: string;
