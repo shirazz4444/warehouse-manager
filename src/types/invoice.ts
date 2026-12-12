@@ -25,6 +25,7 @@ export type PaymentMethod =
  * invoices are issued to customers to pay for their sales orders
  * the invoice should be automatically generated as a draft when a sales order is confirmed
  * status is automatically set to PAID once total = amountPaid
+ * the money fields (subtotal, tax, discount, etc) are redundant with salesOrder but this is by design because real invoices behave as independent copies
  */
 export type Invoice = {
     id: string;
