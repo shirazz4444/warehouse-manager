@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6ab206f1ba2d31265c6cdbc2feb62ba14054ade3f6991b8e55d1124117f9abab'>;
+  StorageHashBase<'ef2796bcb1d3257708e714dd484160df07eb76fe409da99a6f062c8f9b43aec3'>;
 export type ExecutionHash =
   ExecutionHashBase<'4ec143a40fa0193c285639d4e47d14ce4aaa86679239627d67a3bf5b6d592a3c'>;
 export type ProfileHash =
@@ -486,6 +486,8 @@ export namespace Models {
     id: FieldOutputTypes['public']['PurchaseOrder']['id'];
     notes: FieldOutputTypes['public']['PurchaseOrder']['notes'];
     orderNumber: FieldOutputTypes['public']['PurchaseOrder']['orderNumber'];
+    paidAt: FieldOutputTypes['public']['PurchaseOrder']['paidAt'];
+    paidById: FieldOutputTypes['public']['PurchaseOrder']['paidById'];
     receivedAt: FieldOutputTypes['public']['PurchaseOrder']['receivedAt'];
     receivedById: FieldOutputTypes['public']['PurchaseOrder']['receivedById'];
     sentAt: FieldOutputTypes['public']['PurchaseOrder']['sentAt'];
@@ -501,12 +503,20 @@ export namespace Models {
     cancelledBy: public_User | null;
     createdBy: public_User;
     items: public_PurchaseOrderItem[];
+    paidBy: public_User | null;
     receivedBy: public_User | null;
     sentBy: public_User | null;
     supplier: public_Supplier;
     warehouse: public_Warehouse;
     readonly [RelationKeys]?:
-      'cancelledBy' | 'createdBy' | 'items' | 'receivedBy' | 'sentBy' | 'supplier' | 'warehouse';
+      | 'cancelledBy'
+      | 'createdBy'
+      | 'items'
+      | 'paidBy'
+      | 'receivedBy'
+      | 'sentBy'
+      | 'supplier'
+      | 'warehouse';
   };
   export type public_PurchaseOrderItem = {
     createdAt: FieldOutputTypes['public']['PurchaseOrderItem']['createdAt'];
@@ -670,6 +680,7 @@ export namespace Models {
     createdStockTransfers: public_StockTransfer[];
     fulfilledSalesOrders: public_SalesOrder[];
     issuedInvoices: public_Invoice[];
+    paidPurchaseOrders: public_PurchaseOrder[];
     receivedPurchaseOrders: public_PurchaseOrder[];
     sentPurchaseOrders: public_PurchaseOrder[];
     startedStockTransfers: public_StockTransfer[];
@@ -686,6 +697,7 @@ export namespace Models {
       | 'createdStockTransfers'
       | 'fulfilledSalesOrders'
       | 'issuedInvoices'
+      | 'paidPurchaseOrders'
       | 'receivedPurchaseOrders'
       | 'sentPurchaseOrders'
       | 'startedStockTransfers'
@@ -1324,6 +1336,19 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly paidAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly paidById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly receivedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1426,6 +1451,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'PurchaseOrder_paidById_idx_406e50ef';
+                  readonly prefix: 'PurchaseOrder_paidById_idx';
+                  readonly columns: readonly ['paidById'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'PurchaseOrder_receivedById_idx_78db0ce0';
                   readonly prefix: 'PurchaseOrder_receivedById_idx';
                   readonly columns: readonly ['receivedById'];
@@ -1474,6 +1505,18 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'PurchaseOrder';
                     readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PurchaseOrder';
+                    readonly columns: readonly ['paidById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -1591,7 +1634,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['purchaseOrderId', 'productId'] }];
               indexes: readonly [
                 {
                   readonly name: 'PurchaseOrderItem_productId_idx_5858600a';
@@ -1943,7 +1986,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['salesOrderId', 'productId'] }];
               indexes: readonly [
                 {
                   readonly name: 'SalesOrderItem_productId_idx_5858600a';
@@ -2411,7 +2454,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['stockTransferId', 'productId'] }];
               indexes: readonly [
                 {
                   readonly name: 'StockTransferItem_productId_idx_5858600a';
@@ -3461,6 +3504,18 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly paidAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly paidById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly receivedAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -3552,6 +3607,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['purchaseOrderId'];
                 };
               };
+              readonly paidBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['paidById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly receivedBy: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -3610,6 +3674,8 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly notes: { readonly column: 'notes' };
                 readonly orderNumber: { readonly column: 'orderNumber' };
+                readonly paidAt: { readonly column: 'paidAt' };
+                readonly paidById: { readonly column: 'paidById' };
                 readonly receivedAt: { readonly column: 'receivedAt' };
                 readonly receivedById: { readonly column: 'receivedById' };
                 readonly sentAt: { readonly column: 'sentAt' };
@@ -4617,6 +4683,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['issuedById'];
+                };
+              };
+              readonly paidPurchaseOrders: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrder';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['paidById'];
                 };
               };
               readonly receivedPurchaseOrders: {

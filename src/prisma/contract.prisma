@@ -79,6 +79,7 @@ model User {
   sentPurchaseOrders    PurchaseOrder[] @relation("PurchaseOrderSender")
   receivedPurchaseOrders PurchaseOrder[] @relation("PurchaseOrderReceiver")
   cancelledPurchaseOrders PurchaseOrder[] @relation("PurchaseOrderCanceller")
+  paidPurchaseOrders    PurchaseOrder[] @relation("PurchaseOrderPayer")
   confirmedSalesOrders  SalesOrder[] @relation("SalesOrderConfirmer")
   fulfilledSalesOrders  SalesOrder[] @relation("SalesOrderFulfiller")
   cancelledSalesOrders  SalesOrder[] @relation("SalesOrderCanceller")
@@ -231,6 +232,8 @@ model PurchaseOrder {
   receivedById String?
   cancelledAt DateTime?
   cancelledById String?
+  paidAt      DateTime?
+  paidById    String?
   createdById String
   createdAt   temporal.CreatedAt
   updatedAt   temporal.UpdatedAt
@@ -240,6 +243,7 @@ model PurchaseOrder {
   sentBy     User?     @relation("PurchaseOrderSender", fields: [sentById], references: [id], onDelete: Restrict)
   receivedBy User?     @relation("PurchaseOrderReceiver", fields: [receivedById], references: [id], onDelete: Restrict)
   cancelledBy User?    @relation("PurchaseOrderCanceller", fields: [cancelledById], references: [id], onDelete: Restrict)
+  paidBy     User?     @relation("PurchaseOrderPayer", fields: [paidById], references: [id], onDelete: Restrict)
   createdBy  User      @relation("PurchaseOrderCreator", fields: [createdById], references: [id], onDelete: Restrict)
   items      PurchaseOrderItem[]
 
@@ -250,6 +254,8 @@ model PurchaseOrder {
   @@check(expression: sql`"subtotal" >= 0 AND "taxAmount" >= 0 AND "discountAmount" >= 0 AND "total" >= 0`, name: "purchase_order_amounts_nonnegative")
   @@check(expression: sql`"taxRate" >= 0 AND "taxRate" <= 1 AND "discountRate" >= 0 AND "discountRate" <= 1`, name: "purchase_order_rates_valid")
   @@check(expression: sql`"total" = "subtotal" + "taxAmount" - "discountAmount"`, name: "purchase_order_total_matches_amounts")
+  @@check(expression: sql`("paidAt" IS NULL) = ("paidById" IS NULL)`, name: "purchase_order_payment_fields_together")
+  @@check(expression: sql`"paidAt" IS NULL OR "status" = 'RECEIVED'`, name: "purchase_order_paid_only_when_received")
 }
 
 model PurchaseOrderItem {
@@ -266,6 +272,7 @@ model PurchaseOrderItem {
   purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
   product       Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
 
+  @@unique([purchaseOrderId, productId])
   @@index([productId])
   @@check(expression: sql`"quantity" > 0 AND "unitPrice" >= 0`, name: "purchase_order_item_values_valid")
 }
@@ -308,6 +315,7 @@ model SalesOrder {
   @@check(expression: sql`"subtotal" >= 0 AND "taxAmount" >= 0 AND "discountAmount" >= 0 AND "total" >= 0`, name: "sales_order_amounts_nonnegative")
   @@check(expression: sql`"taxRate" >= 0 AND "taxRate" <= 1 AND "discountRate" >= 0 AND "discountRate" <= 1`, name: "sales_order_rates_valid")
   @@check(expression: sql`"total" = "subtotal" + "taxAmount" - "discountAmount"`, name: "sales_order_total_matches_amounts")
+  @@check(expression: sql`"status" NOT IN ('CONFIRMED', 'FULFILLED') OR "warehouseId" IS NOT NULL`, name: "sales_order_warehouse_required_when_confirmed")
 }
 
 model SalesOrderItem {
@@ -324,6 +332,7 @@ model SalesOrderItem {
   salesOrder SalesOrder @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
   product    Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
 
+  @@unique([salesOrderId, productId])
   @@index([productId])
   @@check(expression: sql`"quantity" > 0 AND "unitPrice" >= 0`, name: "sales_order_item_values_valid")
 }
@@ -411,6 +420,7 @@ model StockTransferItem {
   stockTransfer StockTransfer @relation(fields: [stockTransferId], references: [id], onDelete: Cascade)
   product       Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
 
+  @@unique([stockTransferId, productId])
   @@index([productId])
   @@check(expression: sql`"quantity" > 0`, name: "stock_transfer_item_quantity_positive")
 }

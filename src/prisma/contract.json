@@ -1109,6 +1109,23 @@
                   "kind": "scalar"
                 }
               },
+              "paidAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "paidById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "receivedAt": {
                 "nullable": true,
                 "type": {
@@ -1257,6 +1274,22 @@
                   "namespace": "public"
                 }
               },
+              "paidBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "paidById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
               "receivedBy": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -1356,6 +1389,12 @@
                 },
                 "orderNumber": {
                   "column": "orderNumber"
+                },
+                "paidAt": {
+                  "column": "paidAt"
+                },
+                "paidById": {
+                  "column": "paidById"
                 },
                 "receivedAt": {
                   "column": "receivedAt"
@@ -3003,6 +3042,21 @@
                   "namespace": "public"
                 }
               },
+              "paidPurchaseOrders": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "paidById"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseOrder",
+                  "namespace": "public"
+                }
+              },
               "receivedPurchaseOrders": {
                 "cardinality": "1:N",
                 "on": {
@@ -4143,6 +4197,16 @@
                   "prefix": "purchase_order_amounts_nonnegative"
                 },
                 {
+                  "expression": "\"paidAt\" IS NULL OR \"status\" = 'RECEIVED'",
+                  "name": "purchase_order_paid_only_when_received_83fd528a",
+                  "prefix": "purchase_order_paid_only_when_received"
+                },
+                {
+                  "expression": "(\"paidAt\" IS NULL) = (\"paidById\" IS NULL)",
+                  "name": "purchase_order_payment_fields_together_1e6beb89",
+                  "prefix": "purchase_order_payment_fields_together"
+                },
+                {
                   "expression": "\"taxRate\" >= 0 AND \"taxRate\" <= 1 AND \"discountRate\" >= 0 AND \"discountRate\" <= 1",
                   "name": "purchase_order_rates_valid_5abc1434",
                   "prefix": "purchase_order_rates_valid"
@@ -4220,6 +4284,19 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "paidAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "paidById": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "receivedAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -4344,6 +4421,26 @@
                 },
                 {
                   "index": {
+                    "name": "PurchaseOrder_paidById_idx_406e50ef"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "paidById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PurchaseOrder"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
                     "name": "PurchaseOrder_receivedById_idx_78db0ce0"
                   },
                   "onDelete": "restrict",
@@ -4446,6 +4543,14 @@
                   ],
                   "name": "PurchaseOrder_createdById_idx_8bf640ed",
                   "prefix": "PurchaseOrder_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "paidById"
+                  ],
+                  "name": "PurchaseOrder_paidById_idx_406e50ef",
+                  "prefix": "PurchaseOrder_paidById_idx",
                   "unique": false
                 },
                 {
@@ -4628,7 +4733,14 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "purchaseOrderId",
+                    "productId"
+                  ]
+                }
+              ]
             },
             "SalesOrder": {
               "checks": [
@@ -4651,6 +4763,11 @@
                   "expression": "\"total\" = \"subtotal\" + \"taxAmount\" - \"discountAmount\"",
                   "name": "sales_order_total_matches_amounts_8f87bbd3",
                   "prefix": "sales_order_total_matches_amounts"
+                },
+                {
+                  "expression": "\"status\" NOT IN ('CONFIRMED', 'FULFILLED') OR \"warehouseId\" IS NOT NULL",
+                  "name": "sales_order_warehouse_required_when_confirmed_a3474799",
+                  "prefix": "sales_order_warehouse_required_when_confirmed"
                 }
               ],
               "columns": {
@@ -5089,7 +5206,14 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "salesOrderId",
+                    "productId"
+                  ]
+                }
+              ]
             },
             "StockTransaction": {
               "checks": [
@@ -5744,7 +5868,14 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "stockTransferId",
+                    "productId"
+                  ]
+                }
+              ]
             },
             "Supplier": {
               "columns": {
@@ -6273,7 +6404,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6ab206f1ba2d31265c6cdbc2feb62ba14054ade3f6991b8e55d1124117f9abab"
+    "storageHash": "ef2796bcb1d3257708e714dd484160df07eb76fe409da99a6f062c8f9b43aec3"
   },
   "execution": {
     "executionHash": "4ec143a40fa0193c285639d4e47d14ce4aaa86679239627d67a3bf5b6d592a3c",
