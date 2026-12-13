@@ -1,5 +1,3 @@
-// TODO: refit for this project (i think payment methods is the only thing that needs attention in this regard)
-
 export function centsToUSD(cents: number): string {
     if (!Number.isInteger(cents)) {
         throw new Error("cents must be an integer");
@@ -40,9 +38,3 @@ export function formatDateTime(value: string | Date): string {
         timeZone: "UTC",
     })} UTC`;
 }
-
-export const PAYMENT_METHODS: Record<string, string> = {
-    CASH: "Cash",
-    CARD: "Card",
-    UPI: "UPI",
-};

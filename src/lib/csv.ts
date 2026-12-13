@@ -1,5 +1,3 @@
-// TODO: refit for this project (if applicable, check later)
-
 import { ok } from "@/lib/apiResponse";
 
 export type ReportColumn = { key: string; label: string; money?: boolean };
