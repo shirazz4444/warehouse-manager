@@ -35,7 +35,7 @@ export type Invoice = {
     customerId: string;
     subtotal: number;
     taxRate: number; // percentage expressed as a decimal, e.g. 0.07 = 7% rate
-    taxAmount: number; // subtotal * taxRate (rounded up)
+    taxAmount: number; // (subtotal - discountAmount) * taxRate (rounded up)
     discountRate: number; // also a percentage like taxRate
     discountAmount: number; // subtotal * discountRate (rounded down)
     total: number;
