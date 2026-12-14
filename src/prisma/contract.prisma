@@ -127,10 +127,13 @@ model Category {
   id          String   @id @onCreate(uuid())
   name        String   @unique
   description String?
+  skuPrefix   String   @unique
   createdAt   temporal.CreatedAt
   updatedAt   temporal.UpdatedAt
 
   products Product[]
+
+  @@check(expression: sql`"skuPrefix" ~ '^[A-Z]{2,5}$'`, name: "category_sku_prefix_format")
 }
 
 model Supplier {

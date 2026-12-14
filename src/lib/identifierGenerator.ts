@@ -28,3 +28,12 @@ export function generateDocumentNumber(prefix: DocumentPrefix): string {
 export function generateToken(): string {
     return randomBytes(16).toString("hex");
 }
+
+// TODO: sku generator, barcode generator
+
+/**
+ * TODO
+ * this should automatically generate SKUs based on product attributes
+ * how do i go about this? i have no idea let's think about it later
+ * 
+ */

@@ -272,6 +272,13 @@
                   "kind": "scalar"
                 }
               },
+              "skuPrefix": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -313,6 +320,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "skuPrefix": {
+                  "column": "skuPrefix"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -3569,6 +3579,13 @@
         "entries": {
           "table": {
             "Category": {
+              "checks": [
+                {
+                  "expression": "\"skuPrefix\" ~ '^[A-Z]{2,5}$'",
+                  "name": "category_sku_prefix_format_32223fce",
+                  "prefix": "category_sku_prefix_format"
+                }
+              ],
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -3593,6 +3610,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "skuPrefix": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -3613,6 +3635,11 @@
                 {
                   "columns": [
                     "name"
+                  ]
+                },
+                {
+                  "columns": [
+                    "skuPrefix"
                   ]
                 }
               ]
@@ -6404,7 +6431,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ef2796bcb1d3257708e714dd484160df07eb76fe409da99a6f062c8f9b43aec3"
+    "storageHash": "b608db543c5c4b8f4e9fbda506a6ddcda2a73e394d55fcd04897aa2966b6d437"
   },
   "execution": {
     "executionHash": "4ec143a40fa0193c285639d4e47d14ce4aaa86679239627d67a3bf5b6d592a3c",
