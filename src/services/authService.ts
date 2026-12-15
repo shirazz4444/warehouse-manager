@@ -1,11 +1,12 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { ForbiddenError, UnauthorizedError } from "@/lib/apiResponse";
+import { ForbiddenError, NotFoundError, UnauthorizedError, BadRequestError } from "@/lib/apiResponse";
 import { db } from "@/prisma/db";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
-import { verifyPassword } from "@/lib/passwordSecurity";
+import { hashPassword, verifyPassword } from "@/lib/passwordSecurity";
 import type { Role } from "@/types/user";
+import type { ChangePasswordInput } from "@/schemas/password";
 
 export type Session = {
     userId: string;
@@ -105,6 +106,21 @@ export async function logout(): Promise<void> {
 }
 
 // #endregion LOGIN/LOGOUT
+
+// lets any logged-in user change their own password; requires their current password
+export async function changeOwnPassword(input: ChangePasswordInput, session: Session): Promise<void> {
+    const user = await db.orm.public.User.where({ id: session.userId }).first();
+    if (!user) throw new NotFoundError("User not found");
+
+    // a 400 and not a 401 so that the client doesn't treat a typo as being logged out
+    const currentOk = await verifyPassword(input.currentPassword, user.passwordHash);
+    if (!currentOk) {
+        throw new BadRequestError("Current password is incorrect", { currentPassword: ["Current password is incorrect"] });
+    }
+
+    const passwordHash = await hashPassword(input.newPassword);
+    await db.orm.public.User.where({ id: session.userId }).update({ passwordHash });
+}
 
 // for API route handlers: when trying to access a forbidden route, throws an error which handle() turns into 401 or 403
 export async function requireApiRole(...roles: Role[]): Promise<Session> {
