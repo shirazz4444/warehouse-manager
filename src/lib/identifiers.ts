@@ -39,4 +39,17 @@ export function generateSku({ skuPrefix }: { skuPrefix: string }): string {
     return `${skuPrefix}-${randomSuffix(6)}`;
 }
 
-// TODO: barcode generator
+/**
+ * generates a random UPC-A barcode number
+ * format: 11 random digits followed by a check digit (12 digits total)
+ * generated barcodes are not registered with GS1, which means they do not actually identify or retrieve their associated product
+ * as a result, the generated barcodes are functionally dummies and don't really do anything
+ */
+export function generateBarcode(): string {
+    const digits = Array.from({ length: 11 }, () => randomInt(10));
+
+    const sum = digits.reduce((total, d, i) => total + (i % 2 === 0 ? d * 3 : d), 0);
+    const checkDigit = (10 - (sum % 10)) % 10;
+
+    return [...digits, checkDigit].join("");
+}
