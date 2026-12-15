@@ -1,5 +1,3 @@
-// TODO: refit for this project
-
 import "server-only";
 import { redirect } from "next/navigation";
 import { ForbiddenError, UnauthorizedError } from "@/lib/apiResponse";
@@ -17,11 +15,12 @@ export type Session = {
 const COOKIE_NAME = "session";
 const SESSION_DAYS = 7; // you have to re-login after 7 days
 
+// TODO: confirm these are the actual path names once the frontend is implemented
 const ROLE_HOME: Record<Role, string> = {
     ADMIN: "/dashboard",
     WAREHOUSE_MANAGER: "/dashboard",
-    INVENTORY_STAFF: "/reservations",
-    SALES_STAFF: "/housekeeping",
+    INVENTORY_STAFF: "/stock",
+    SALES_STAFF: "/sales-orders",
 };
 
 // #region SESSION HANDLING
