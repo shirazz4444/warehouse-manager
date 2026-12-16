@@ -4,7 +4,7 @@ import { StorageClient } from "@supabase/storage-js";
 
 const BUCKET = "images";
 
-export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
 export const IMAGE_TYPES: Record<string, string> = {
     "image/jpeg": "jpg",
     "image/png": "png",
