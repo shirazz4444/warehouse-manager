@@ -19,12 +19,20 @@ type UserBase = {
     updatedAt: string;
 };
 
+/**
+ * warehouse assignments only apply to warehouse managers and inventory staff, so only those roles have assignedWarehouseIds
+ * 
+ * admins can view and act in every warehouse, and sales staff can view every warehouse but never act in one (they work through orders)
+ * both are determined by role alone, so neither has any assignments
+ * 
+ * warehouse managers can view every warehouse but can only perform actions for their own assigned warehouses
+ * inventory staff can only view and perform some actions for their own assigned warehouses
+ */
 export type User =
     | (UserBase & {
-        role: "ADMIN";
-        assignedWarehouseIds: null; // warehouses the user has access to. null indicates access to all warehouses (admin only)
+        role: "ADMIN" | "SALES_STAFF";
     })
     | (UserBase & {
-        role: Exclude<Role, "ADMIN">;
+        role: "WAREHOUSE_MANAGER" | "INVENTORY_STAFF";
         assignedWarehouseIds: string[];
     });
