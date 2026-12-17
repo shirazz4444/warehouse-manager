@@ -1,7 +1,7 @@
 import { db, type Tx } from "@/prisma/db";
 import { or } from "@prisma/orm-postgres/orm-client";
 import { BadRequestError, ConflictError, NotFoundError } from "@/lib/apiResponse";
-import { assertRole, likePattern } from "@/lib/serviceHelpers";
+import { assertRole, likePattern, viewableWarehouseIds } from "@/lib/serviceHelpers";
 import { generateBarcode, generateSku } from "@/lib/identifiers";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, deleteImage, uploadImage } from "@/lib/imageStorage";
 import type { Session } from "@/services/authService";
@@ -73,8 +73,8 @@ function toProduct(p: {
 // #region READ OPERATIONS
 
 // reading is open to every logged-in role (sales staff need to see availability)
+// stock figures only cover the warehouses the user can view, which matters for inventory staff
 export async function listProducts(filters: ListProductsFilters, session: Session) {
-    void session;
     const { search, categoryId, supplierId, isActive, sortBy, sortDir, page, limit } = filters;
 
     let query = db.orm.public.Product.where({});
@@ -95,10 +95,12 @@ export async function listProducts(filters: ListProductsFilters, session: Sessio
         .offset((page - 1) * limit)
         .all();
 
-    // total stock is the product's quantity summed across every warehouse
+    // total stock is the product's quantity summed across the warehouses this user can view
+    const scope = await viewableWarehouseIds(session);
     const ids = rows.map((p) => p.id);
-    const inventory =
-        ids.length > 0 ? await db.orm.public.WarehouseInventory.where((i) => i.productId.in(ids)).all() : [];
+    let inventoryQuery = db.orm.public.WarehouseInventory.where((i) => i.productId.in(ids));
+    if (scope !== null) inventoryQuery = inventoryQuery.where((i) => i.warehouseId.in(scope));
+    const inventory = ids.length > 0 && (scope === null || scope.length > 0) ? await inventoryQuery.all() : [];
 
     const items = rows.map((p) => ({
         ...toProduct(p),
@@ -110,8 +112,6 @@ export async function listProducts(filters: ListProductsFilters, session: Sessio
 }
 
 export async function getProduct(productId: string, session: Session) {
-    void session;
-
     const product = await db.orm.public.Product
         .where({ id: productId })
         .include("category")
@@ -119,10 +119,11 @@ export async function getProduct(productId: string, session: Session) {
         .first();
     if (!product) throw new NotFoundError("Product not found");
 
-    const inventory = await db.orm.public.WarehouseInventory
-        .where({ productId })
-        .include("warehouse")
-        .all();
+    // only the warehouses this user can view
+    const scope = await viewableWarehouseIds(session);
+    let inventoryQuery = db.orm.public.WarehouseInventory.where({ productId });
+    if (scope !== null) inventoryQuery = inventoryQuery.where((i) => i.warehouseId.in(scope));
+    const inventory = scope !== null && scope.length === 0 ? [] : await inventoryQuery.include("warehouse").all();
 
     return {
         ...toProduct(product),

@@ -14,7 +14,10 @@ function generatePassword(length = 12): string {
     return Array.from({ length }, () => PASSWORD_CHARS[randomInt(PASSWORD_CHARS.length)]).join("");
 }
 
-// admins have access to all warehouses, which the User type represents as null
+// only these roles are assigned to warehouses, so only they have assignedWarehouseIds
+const WAREHOUSE_ROLES: Role[] = ["WAREHOUSE_MANAGER", "INVENTORY_STAFF"];
+const hasAssignments = (role: Role) => WAREHOUSE_ROLES.includes(role);
+
 function toSummary(
     u: {
         id: string;
@@ -34,7 +37,7 @@ function toSummary(
         phone: u.phone,
         role: u.role,
         isActive: u.isActive,
-        assignedWarehouseIds: u.role === "ADMIN" ? null : warehouseIds,
+        ...(hasAssignments(u.role) && { assignedWarehouseIds: warehouseIds }),
         createdAt: u.createdAt,
     };
 }
@@ -61,7 +64,7 @@ export async function listUsers(filters: ListUsersFilters, session: Session) {
         .offset((page - 1) * limit)
         .all();
 
-    const userIds = rows.map((u) => u.id);
+    const userIds = rows.filter((u) => hasAssignments(u.role)).map((u) => u.id);
     const assignments =
         userIds.length > 0 ? await db.orm.public.WarehouseUser.where((w) => w.userId.in(userIds)).all() : [];
 
@@ -79,6 +82,9 @@ export async function getUser(userId: string, session: Session) {
     const user = await db.orm.public.User.where({ id: userId }).first();
     if (!user) throw new NotFoundError("User not found");
 
+    // admins and sales staff have no assignments
+    if (!hasAssignments(user.role)) return toSummary(user);
+
     const assignments = await db.orm.public.WarehouseUser.where({ userId }).include("warehouse").all();
 
     return {
@@ -86,8 +92,8 @@ export async function getUser(userId: string, session: Session) {
             user,
             assignments.map((a) => a.warehouseId)
         ),
-        // names for display; null for admins, who have access to every warehouse
-        assignedWarehouses: user.role === "ADMIN" ? null : assignments.map((a) => ({ id: a.warehouse.id, name: a.warehouse.name })),
+        // names for display
+        assignedWarehouses: assignments.map((a) => ({ id: a.warehouse.id, name: a.warehouse.name })),
     };
 }
 
@@ -131,9 +137,9 @@ export async function updateUser(userId: string, input: UpdateUserInput, session
         if (input.role !== undefined && input.role !== user.role) {
             if (userId === session.userId) throw new ConflictError("You cannot change your own role");
 
-            // admins have access to every warehouse, so promoting a user clears their individual assignments
-            if (input.role === "ADMIN") {
-                await tx.orm.public.WarehouseUser.where({ userId }).delete();
+            // only warehouse managers and inventory staff have warehouse assignments, so moving to any other role clears them
+            if (!hasAssignments(input.role)) {
+                await tx.orm.public.WarehouseUser.where({ userId }).deleteAll();
             }
         }
 
