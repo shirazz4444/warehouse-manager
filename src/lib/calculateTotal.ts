@@ -9,7 +9,10 @@ type TotalInput = {
 const roundUp = (n: number) => Math.ceil(Number(n.toFixed(6)));
 const roundDown = (n: number) => Math.floor(Number(n.toFixed(6)));
 
-// tax and discount are both calculated from the subtotal, independently of each other
+/**
+ * used to calculate subtotal, taxAmount, discountAmount, and total for purchase orders and sales orders
+ * invoices do not use this function and instead directly copy data from their associated sales order
+ */
 export function calculateTotal({ items, taxRate, discountRate }: TotalInput) {
     const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
     const discountAmount = roundDown(subtotal * discountRate);
