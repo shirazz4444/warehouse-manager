@@ -51,3 +51,15 @@ export function generateBarcode(): string {
 
     return [...digits, checkDigit].join("");
 }
+
+// generates values until one isn't taken
+export async function generateUnique(
+    generate: () => string,
+    isTaken: (value: string) => Promise<boolean>
+): Promise<string> {
+    for (let i = 0; i < 5; i++) {
+        const value = generate();
+        if (!(await isTaken(value))) return value;
+    }
+    throw new Error("Could not generate a unique identifier");
+}

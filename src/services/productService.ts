@@ -2,13 +2,10 @@ import { db, type Tx } from "@/prisma/db";
 import { or } from "@prisma/orm-postgres/orm-client";
 import { BadRequestError, ConflictError, NotFoundError } from "@/lib/apiResponse";
 import { assertRole, likePattern, viewableWarehouseIds } from "@/lib/serviceHelpers";
-import { generateBarcode, generateSku } from "@/lib/identifiers";
+import { generateBarcode, generateSku, generateUnique } from "@/lib/identifiers";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, deleteImage, uploadImage } from "@/lib/imageStorage";
 import type { Session } from "@/services/authService";
 import type { CreateProductInput, ListProductsFilters, UpdateProductInput } from "@/schemas/product";
-
-// functionally, this value should never ever be reached by the loops that use it, but it keeps the compiler happy from saying "uh oh you made a potentially infinite loop!"
-const MAX_GENERATE_ATTEMPTS = 5;
 
 async function assertCategory(tx: Tx, categoryId: string) {
     const category = await tx.orm.public.Category.where({ id: categoryId }).first();
@@ -20,15 +17,6 @@ async function assertActiveSupplier(tx: Tx, supplierId: string) {
     const supplier = await tx.orm.public.Supplier.where({ id: supplierId }).first();
     if (!supplier) throw new NotFoundError("Supplier not found");
     if (!supplier.isActive) throw new ConflictError("This supplier is no longer active");
-}
-
-// generates values until one isn't in use; the unique constraints in the database are still the final guard
-async function generateUnique(generate: () => string, isTaken: (value: string) => Promise<boolean>): Promise<string> {
-    for (let i = 0; i < MAX_GENERATE_ATTEMPTS; i++) {
-        const value = generate();
-        if (!(await isTaken(value))) return value;
-    }
-    throw new Error("Could not generate a unique identifier");
 }
 
 const skuTaken = (tx: Tx) => async (sku: string) => !!(await tx.orm.public.Product.where({ sku }).first());
