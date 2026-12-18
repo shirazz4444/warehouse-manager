@@ -40,3 +40,7 @@ export function nextMonthStart(date: string): string {
     d.setUTCMonth(d.getUTCMonth() + 1);
     return d.toISOString().slice(0, 10);
 }
+
+// the first and last moments of a YYYY-MM-DD date (UTC), for filtering timestamps by an inclusive date range
+export const startOfDay = (date: string) => new Date(`${date}T00:00:00.000Z`);
+export const endOfDay = (date: string) => new Date(`${date}T23:59:59.999Z`);
