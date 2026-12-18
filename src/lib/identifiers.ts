@@ -2,11 +2,11 @@ import { randomBytes, randomInt } from "crypto";
 import { today } from "@/lib/dates";
 
 // all numbers and uppercase letters, excluding characters that can be confused with one another (e.g. 1 and I)
-export const UNAMBIGUOUS_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const UNAMBIGUOUS_CHARS_UPPERCASE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-// random string of the given length, comprised only of UNAMBIGUOUS_CHARS
+// random string of the given length, comprised only of UNAMBIGUOUS_CHARS_UPPERCASE
 function randomSuffix(length: number): string {
-    return Array.from({ length }, () => UNAMBIGUOUS_CHARS[randomInt(UNAMBIGUOUS_CHARS.length)]).join("");
+    return Array.from({ length }, () => UNAMBIGUOUS_CHARS_UPPERCASE[randomInt(UNAMBIGUOUS_CHARS_UPPERCASE.length)]).join("");
 }
 
 // purchase order, sales order, stock transfer, and invoice
