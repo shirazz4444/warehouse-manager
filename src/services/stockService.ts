@@ -28,7 +28,7 @@ export type StockChange = {
     expectedBefore?: number; // fail if the quantity isn't this, used by adjustments that are based on a counted quantity
 };
 
-/**
+/*
  * the only place inventory quantities are ever changed (internal: callers do their own role checks)
  * must be called inside a transaction so the quantity change, the stock transaction record, and whatever else the
  * caller did all succeed or fail together

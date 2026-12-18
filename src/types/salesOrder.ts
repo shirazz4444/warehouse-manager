@@ -1,10 +1,10 @@
-/**
+/*
  * unless otherwise noted:
  * money values are in total cents (integer) (e.g. 2000 = $20.00)
  * dates/timestamps use ISO 8601 date-time
  */
 
-/**
+/*
  * statuses move in order (excluding CANCELLED) and cannot move backwards
  * FULFILLED and CANCELLED are considered final, and no changes can be made in these states
  */
@@ -27,7 +27,7 @@ export type SalesOrderItem = {
     updatedAt: string;
 };
 
-/**
+/*
  * describes an order a customer placed for us to fulfill
  * an order cannot be fulfilled unless the warehouse has the required number of all ordered items
  */

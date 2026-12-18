@@ -1,4 +1,4 @@
-/**
+/*
  * identification and contact information for a customer
  */
 export type Customer = {

@@ -1,4 +1,4 @@
-/**
+/*
  * all products fall into a category
  */
 export type Category = {

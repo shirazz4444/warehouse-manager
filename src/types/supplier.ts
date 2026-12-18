@@ -1,4 +1,4 @@
-/**
+/*
  * identification and contact information for a supplier
  * suppliers are who we purchase products from to stock the warehouses
  */

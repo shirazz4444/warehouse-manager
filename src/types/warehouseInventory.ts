@@ -1,4 +1,4 @@
-/**
+/*
  * describes the stock (quantity) and minimumStock of a particular product in a particular warehouse
  */
 export type WarehouseInventory = {

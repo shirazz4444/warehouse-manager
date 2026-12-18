@@ -12,7 +12,7 @@ function randomSuffix(length: number): string {
 // purchase order, sales order, stock transfer, and invoice
 export type DocumentPrefix = "PO" | "SO" | "TRF" | "INV";
 
-/**
+/*
  * generates a document number
  * used for purchase orders, sales orders, stock transfers, and invoices
  * format: prefix, then today's date, then a random 6 character suffix
@@ -22,7 +22,7 @@ export function generateDocumentNumber(prefix: DocumentPrefix): string {
     return `${prefix}-${today().replace(/-/g, "")}-${randomSuffix(6)}`;
 }
 
-/**
+/*
  * generates a random 16-character token
  * used for sales orders and invoices
  */
@@ -30,7 +30,7 @@ export function generateToken(): string {
     return randomBytes(16).toString("hex");
 }
 
-/**
+/*
  * generates an SKU (for a product)
  * format: the category's skuPrefix followed by a random 6 character suffix
  * example: ELEC-AD4JKL (a certain electronics product)
@@ -39,7 +39,7 @@ export function generateSku({ skuPrefix }: { skuPrefix: string }): string {
     return `${skuPrefix}-${randomSuffix(6)}`;
 }
 
-/**
+/*
  * generates a random UPC-A barcode number
  * format: 11 random digits followed by a check digit (12 digits total)
  * generated barcodes are not registered with GS1, which means they do not actually identify or retrieve their associated product

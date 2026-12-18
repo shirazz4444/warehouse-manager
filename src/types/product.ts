@@ -1,10 +1,10 @@
-/**
+/*
  * unless otherwise noted:
  * money values are in total cents (integer) (e.g. 2000 = $20.00)
  * dates/timestamps use ISO 8601 date-time
  */
 
-/**
+/*
  * describes a type of product (e.g. roasted salted cashews)
  * NOT an individual unit of a single product (e.g. a single bag of roasted salted cashews)
  */

@@ -9,7 +9,7 @@ type TotalInput = {
 const roundUp = (n: number) => Math.ceil(Number(n.toFixed(6)));
 const roundDown = (n: number) => Math.floor(Number(n.toFixed(6)));
 
-/**
+/*
  * used to calculate subtotal, taxAmount, discountAmount, and total for purchase orders and sales orders
  * invoices do not use this function and instead directly copy data from their associated sales order
  */

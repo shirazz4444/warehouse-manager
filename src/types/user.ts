@@ -4,7 +4,7 @@ export type Role =
     | "INVENTORY_STAFF"
     | "SALES_STAFF";
 
-/**
+/*
  * all users are employees of the company
  * non-employees should not have active user accounts
  * the client should never receive the password (even in its hashed state), it is stored in the database and checked on the server
@@ -19,7 +19,7 @@ type UserBase = {
     updatedAt: string;
 };
 
-/**
+/*
  * warehouse assignments only apply to warehouse managers and inventory staff, so only those roles have assignedWarehouseIds
  * 
  * admins can view and act in every warehouse, and sales staff can view every warehouse but never act in one (they work through orders)

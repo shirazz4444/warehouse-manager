@@ -1,4 +1,4 @@
-/**
+/*
  * statuses move in order (excluding CANCELLED) and cannot move backwards
  * COMPLETED and CANCELLED are considered final, and no changes can be made in these states
  */
@@ -20,7 +20,7 @@ export type StockTransferItem = {
     updatedAt: string;
 };
 
-/**
+/*
  * product stock may be transferred between warehouses
  * this object defines the details included/required for that to take place
  */

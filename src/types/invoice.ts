@@ -1,10 +1,10 @@
-/**
+/*
  * unless otherwise noted:
  * money values are in total cents (integer) (e.g. 2000 = $20.00)
  * dates/timestamps use ISO 8601 date-time
  */
 
-/**
+/*
  * statuses move in order (excluding VOID) and cannot move backwards
  * PAID and VOID are considered final, and no changes can be made in these states
  * voiding can be performed only by us, not the customer
@@ -21,7 +21,7 @@ export type PaymentMethod =
     | "BANK_TRANSFER"
     | "OTHER";
 
-/**
+/*
  * invoices are issued to customers to pay for their sales orders
  * the invoice should be automatically generated as a draft when a sales order is confirmed
  * status is automatically set to PAID once total = amountPaid

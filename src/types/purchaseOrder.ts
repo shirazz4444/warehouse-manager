@@ -1,10 +1,10 @@
-/**
+/*
  * unless otherwise noted:
  * money values are in total cents (integer) (e.g. 2000 = $20.00)
  * dates/timestamps use ISO 8601 date-time
  */
 
-/**
+/*
  * statuses move in order (excluding CANCELLED) and cannot move backwards
  * RECEIVED and CANCELLED are considered final, and no changes can be made in these states
  * the exception is paidAt and paidById which can only be set once the status is RECEIVED
@@ -29,7 +29,7 @@ export type PurchaseOrderItem = {
     updatedAt: string;
 };
 
-/**
+/*
  * describes a purchase made by us to a supplier, for the purpose of stocking a warehouse
  */
 export type PurchaseOrder = {
