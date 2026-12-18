@@ -7,11 +7,11 @@ import { assertRole, likePattern } from "@/lib/serviceHelpers";
 import type { Session } from "@/services/authService";
 import type { Role } from "@/types/user";
 import type { CreateUserInput, ListUsersFilters, UpdateUserInput } from "@/schemas/user";
+import { UNAMBIGUOUS_CHARS } from "@/lib/noLookalikes";
 
 // autogenerates a password: 12 chars alphanumeric-only and lookalike characters excluded
-const PASSWORD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 function generatePassword(length = 12): string {
-    return Array.from({ length }, () => PASSWORD_CHARS[randomInt(PASSWORD_CHARS.length)]).join("");
+    return Array.from({ length }, () => UNAMBIGUOUS_CHARS[randomInt(UNAMBIGUOUS_CHARS.length)]).join("");
 }
 
 // only these roles are assigned to warehouses, so only they have assignedWarehouseIds

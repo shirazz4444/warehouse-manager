@@ -1,8 +1,6 @@
 import { randomBytes, randomInt } from "crypto";
 import { today } from "@/lib/dates";
-
-// all numbers and uppercase letters, excluding characters that can be confused with one another (e.g. 1 and I)
-export const UNAMBIGUOUS_CHARS_UPPERCASE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+import { UNAMBIGUOUS_CHARS_UPPERCASE } from "./noLookalikes";
 
 // random string of the given length, comprised only of UNAMBIGUOUS_CHARS_UPPERCASE
 function randomSuffix(length: number): string {
