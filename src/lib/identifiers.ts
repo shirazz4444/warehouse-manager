@@ -21,7 +21,7 @@ export function generateDocumentNumber(prefix: DocumentPrefix): string {
 }
 
 /*
- * generates a random 16-character token
+ * generates a random 32-character token
  * used for sales orders and invoices
  */
 export function generateToken(): string {
@@ -31,7 +31,7 @@ export function generateToken(): string {
 /*
  * generates an SKU (for a product)
  * format: the category's skuPrefix followed by a random 6 character suffix
- * example: ELEC-AD4JKL (a certain electronics product)
+ * example: ELEC-AD4J8L (a certain electronics product)
  */
 export function generateSku({ skuPrefix }: { skuPrefix: string }): string {
     return `${skuPrefix}-${randomSuffix(6)}`;
