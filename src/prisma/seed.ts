@@ -11,10 +11,15 @@ import { UNAMBIGUOUS_CHARS_UPPERCASE } from "../lib/noLookalikes";
 
 faker.seed(42); // same data on every run
 
+// default email domain and password for all users created via the database seeder; loaded from .env (cannot run without it)
+const EMAIL_DOMAIN = process.env.EMAIL_DOMAIN ??
+    (() => {
+    throw new Error("EMAIL_DOMAIN is missing from .env");
+    })();
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD ??
     (() => {
         throw new Error("DEMO_PASSWORD is missing from .env");
-    })(); // default password for all users in the seed data; loaded from .env (cannot run without it)
+    })();
 
 const DAY = 24 * 60 * 60 * 1000;
 const HOUR = 60 * 60 * 1000;
@@ -22,7 +27,6 @@ const NOW = Date.now();
 
 // ---------- how much data ----------
 
-const EMAIL_DOMAIN = "warehouse.test";
 const USER_COUNT = 14; // including the hardcoded ones (there are always 7)
 const CUSTOMER_COUNT = 30;
 const SUPPLIER_COUNT = 8; // the last one is inactive
