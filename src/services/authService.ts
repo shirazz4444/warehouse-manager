@@ -16,7 +16,6 @@ export type Session = {
 const COOKIE_NAME = "session";
 const SESSION_DAYS = 7; // you have to re-login after 7 days
 
-// TODO: confirm these are the actual path names once the frontend is implemented
 const ROLE_HOME: Record<Role, string> = {
     ADMIN: "/dashboard",
     WAREHOUSE_MANAGER: "/dashboard",
