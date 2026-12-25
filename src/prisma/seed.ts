@@ -34,7 +34,7 @@ const PURCHASE_ORDER_COUNT = 45;
 const SALES_ORDER_COUNT = 90; // fewer fulfilled orders are made if there isn't stock for them at the time
 const MANUAL_OP_COUNT = 36; // manual stock-ins, stock-outs, and adjustments
 const HISTORY_DAYS = 90; // how far back finished orders and stock changes go
-const TAX_RATE = 0.1; // the rate orders placed on the public order page get (DEFAULT_TAX_RATE in salesOrderService)
+const TAX_RATE = 0.1;
 
 // ---------- types ----------
 

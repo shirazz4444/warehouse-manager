@@ -34,7 +34,7 @@ export type SalesOrderItem = {
 export type SalesOrder = {
     id: string;
     orderNumber: string;
-    token: string; // used for public /orders/[token]; must be absolutely unique; use randomBytes(16).toString("hex") to generate
+    token: string; // used for public /orders/[token]; must be absolutely unique; NOTE: public routes were cut from this project, so this goes unused
     customerId: string;
     warehouseId: string | null; // null if the order is not yet assigned to a warehouse for fulfillment, and the order cannot progress to CONFIRMED or FULFILLED in this state
     status: SalesOrderStatus;

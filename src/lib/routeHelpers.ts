@@ -2,7 +2,7 @@ import { ROLES } from "@/lib/roleLabels";
 import { requireApiRole } from "@/services/authService";
 
 export type IdContext = { params: Promise<{ id: string }> };
-export type TokenContext = { params: Promise<{ token: string }> };
+export type TokenContext = { params: Promise<{ token: string }> }; // NOTE: public routes were cut from this project, so this goes unused
 export type WarehouseUserContext = { params: Promise<{ id: string; userId: string }> };
 
 // every route that needs a login uses this: it only checks that someone is logged in (401 otherwise),

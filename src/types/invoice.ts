@@ -30,7 +30,7 @@ export type PaymentMethod =
 export type Invoice = {
     id: string;
     invoiceNumber: string;
-    token: string; // used for public /invoice/[token]; must be absolutely unique; use randomBytes(16).toString("hex") to generate
+    token: string; // used for public /invoice/[token]; must be absolutely unique; NOTE: public routes were cut from this project, so this goes unused
     salesOrderId: string;
     customerId: string;
     subtotal: number;

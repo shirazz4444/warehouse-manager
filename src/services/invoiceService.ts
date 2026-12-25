@@ -7,8 +7,11 @@ import type { ListInvoicesFilters, PayInvoiceInput } from "@/schemas/invoice";
 
 const ROLES = ["ADMIN", "SALES_STAFF"] as const;
 
-// payments are mocked: this just records the invoice as paid in full
-// claiming the status first means a double submit pays the invoice exactly once
+/*
+* payments are mocked: this just records the invoice as paid in full
+* claiming the status first means a double submit pays the invoice exactly once
+* NOTE: public routes were cut from this project, so this goes unused
+*/
 async function settleInvoice(
     tx: Tx,
     invoice: { id: string; total: number },
@@ -62,7 +65,10 @@ function toInvoice(i: {
 
 // #region PUBLIC (no login, token only)
 
-// drafts aren't visible to customers; they only see an invoice once it has been issued
+/*
+* drafts aren't visible to customers; they only see an invoice once it has been issued
+* NOTE: public routes were cut from this project, so this goes unused
+*/
 export async function getInvoiceByToken(token: string) {
     const invoice = await db.orm.public.Invoice.where({ token }).include("customer").include("salesOrder").first();
     if (!invoice || invoice.status === "DRAFT") throw new NotFoundError("Invoice not found");
@@ -96,7 +102,6 @@ export async function getInvoiceByToken(token: string) {
     };
 }
 
-// the customer pays from the public invoice page (mock payment)
 export async function payInvoiceByToken(token: string, input: PayInvoiceInput): Promise<void> {
     await db.transaction(async (tx) => {
         const invoice = await tx.orm.public.Invoice.where({ token }).first();

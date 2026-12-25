@@ -15,8 +15,6 @@ import type {
     UpdateOrderInput,
 } from "@/schemas/salesOrder";
 
-// orders placed by customers through the public page get this tax rate (10%, same as the old project)
-// staff can adjust the discount on a pending order, but the tax rate stays as it was set
 const DEFAULT_TAX_RATE = 0.1;
 
 // sales staff and admins manage orders; managers and inventory staff can read them and fulfil the ones for their warehouses
@@ -116,8 +114,11 @@ function toOrder(o: {
 
 // #region PUBLIC (no login, token only)
 
-// a customer places an order from the public page; returns the token they use to follow it
-// an existing customer with the same email is reused, otherwise one is created
+/*
+* a customer places an order from the public page; returns the token they use to follow it
+* an existing customer with the same email is reused, otherwise one is created
+* NOTE: public routes were cut from this project, so this goes unused
+*/
 export async function placeOrder(input: PlaceOrderInput) {
     return db.transaction(async (tx) => {
         const email = input.customer.email.toLowerCase();
@@ -142,7 +143,10 @@ export async function placeOrder(input: PlaceOrderInput) {
     });
 }
 
-// only what a customer should see: no internal ids and no staff details
+/*
+* only what a customer should see: no internal ids and no staff details
+* NOTE: public routes were cut from this project, so this goes unused
+*/
 export async function getOrderByToken(token: string) {
     const order = await db.orm.public.SalesOrder.where({ token }).include("customer").first();
     if (!order) throw new NotFoundError("Order not found");

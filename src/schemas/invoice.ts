@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const paymentMethod = z.enum(["CASH", "CARD", "BANK_TRANSFER", "OTHER"]);
 
-// used by staff marking an invoice as paid, and by the customer paying from the public invoice page
+// used by staff marking an invoice as paid (and by the customer paying from the public invoice page if that were to be implemented)
 export const payInvoiceSchema = z.object({
     paymentMethod,
     notes: z.string().trim().min(1).nullable().optional(),

@@ -13,6 +13,7 @@ const itemsSchema = z
     .refine((items) => new Set(items.map((i) => i.productId)).size === items.length, "Each product can only appear once");
 
 // what a customer submits on the public order page (no login)
+// NOTE: public routes were cut from this project, so this and PlaceOrderInput go unused
 export const placeOrderSchema = z.object({
     customer: z.object({
         name: z.string().trim().min(1),
