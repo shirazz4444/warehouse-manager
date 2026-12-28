@@ -21,6 +21,8 @@ type Props = {
   confirm?: { title: string; message: string; confirmLabel?: string };
   // where to go afterwards instead of just refreshing the page (e.g. after a delete)
   redirectTo?: string;
+  // stretch to the width of the container, for buttons stacked in a column next to other buttons
+  fullWidth?: boolean;
 };
 
 // one button for every "do this thing to that record" action (send, approve, receive, cancel, pay, void, delete, ...)
@@ -36,6 +38,7 @@ export default function ActionButton({
   title,
   confirm,
   redirectTo,
+  fullWidth,
 }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -59,10 +62,17 @@ export default function ActionButton({
   }
 
   return (
-    <span className="inline-flex flex-col items-start gap-1">
+    <span
+      className={
+        fullWidth
+          ? "flex w-full flex-col gap-1"
+          : "inline-flex flex-col items-start gap-1"
+      }
+    >
       <Button
         variant={variant}
         size={size}
+        className={fullWidth ? "w-full" : undefined}
         disabled={disabled || (loading && !confirm)}
         title={title}
         onClick={onClick}
@@ -71,13 +81,20 @@ export default function ActionButton({
       </Button>
 
       {!confirm && error && (
-        <p role="alert" className="max-w-56 whitespace-normal text-xs text-destructive">
+        <p
+          role="alert"
+          className="max-w-56 whitespace-normal text-xs text-destructive"
+        >
           {error}
         </p>
       )}
 
       {confirm && (
-        <Dialog open={open} onClose={() => setOpen(false)} title={confirm.title}>
+        <Dialog
+          open={open}
+          onClose={() => setOpen(false)}
+          title={confirm.title}
+        >
           <div className="flex flex-col gap-4">
             {error && <Alert>{error}</Alert>}
             <p>{confirm.message}</p>
@@ -87,7 +104,9 @@ export default function ActionButton({
                 disabled={loading}
                 onClick={perform}
               >
-                {loading ? busyLabel : (confirm.confirmLabel ?? "Yes, continue")}
+                {loading
+                  ? busyLabel
+                  : (confirm.confirmLabel ?? "Yes, continue")}
               </Button>
               <Button variant="secondary" onClick={() => setOpen(false)}>
                 Go back
