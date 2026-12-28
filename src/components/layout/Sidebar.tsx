@@ -4,16 +4,21 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
-  CalendarCheck,
-  DoorOpen,
-  Calendar,
-  UserRound,
-  CreditCard,
-  BedDouble,
-  SprayCan,
-  Users,
+  ArrowRightLeft,
+  Boxes,
+  ClipboardList,
   FileText,
+  LayoutDashboard,
+  Package,
+  Receipt,
+  ShoppingCart,
+  Tags,
+  Truck,
+  UserCog,
+  UserRound,
+  Users,
+  Warehouse,
+  Archive,
 } from "lucide-react";
 import type { Role } from "@/types/user";
 
@@ -24,34 +29,26 @@ const ALL: Role[] = [
   "SALES_STAFF",
 ];
 const MANAGE: Role[] = ["ADMIN", "WAREHOUSE_MANAGER"];
-const FRONT_DESK: Role[] = ["ADMIN", "WAREHOUSE_MANAGER", "INVENTORY_STAFF"];
+const STOCK: Role[] = ["ADMIN", "WAREHOUSE_MANAGER", "INVENTORY_STAFF"];
+const SALES: Role[] = ["ADMIN", "SALES_STAFF"];
+const ADMIN: Role[] = ["ADMIN"];
 
 const links = [
-  {
-    href: "/dashboard",
-    label: "Dashboard",
-    icon: LayoutDashboard,
-    roles: MANAGE,
-  },
-  {
-    href: "/reservations",
-    label: "Reservations",
-    icon: CalendarCheck,
-    roles: FRONT_DESK,
-  },
-  {
-    href: "/check-in-out",
-    label: "Check-in / Check-out",
-    icon: DoorOpen,
-    roles: FRONT_DESK,
-  },
-  { href: "/calendar", label: "Calendar", icon: Calendar, roles: FRONT_DESK },
-  { href: "/guests", label: "Guests", icon: UserRound, roles: FRONT_DESK },
-  { href: "/billing", label: "Billing", icon: CreditCard, roles: FRONT_DESK },
-  { href: "/rooms", label: "Rooms", icon: BedDouble, roles: ALL },
-  { href: "/housekeeping", label: "Housekeeping", icon: SprayCan, roles: ALL },
-  { href: "/staff", label: "Staff", icon: Users, roles: MANAGE },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: MANAGE },
+  { href: "/products", label: "Products", icon: Package, roles: ALL },
+  { href: "/inventory", label: "Inventory", icon: Boxes, roles: ALL },
+  { href: "/stock", label: "Stock Operations", icon: ClipboardList, roles: STOCK },
+  { href: "/warehouses", label: "Warehouses", icon: Warehouse, roles: ALL },
+  { href: "/transfers", label: "Transfers", icon: ArrowRightLeft, roles: MANAGE },
+  { href: "/suppliers", label: "Suppliers", icon: Truck, roles: MANAGE },
+  { href: "/purchase-orders", label: "Purchase Orders", icon: ShoppingCart, roles: MANAGE },
+  { href: "/sales-orders", label: "Sales Orders", icon: Archive, roles: ALL },
+  { href: "/customers", label: "Customers", icon: UserRound, roles: SALES },
+  { href: "/invoices", label: "Invoices", icon: Receipt, roles: SALES },
+  { href: "/categories", label: "Categories", icon: Tags, roles: ADMIN },
+  { href: "/users", label: "Users", icon: Users, roles: ADMIN },
   { href: "/reports", label: "Reports", icon: FileText, roles: MANAGE },
+  { href: "/account", label: "My Account", icon: UserCog, roles: ALL },
 ];
 
 type SidebarProps = {

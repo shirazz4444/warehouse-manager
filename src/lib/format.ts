@@ -38,3 +38,14 @@ export function formatDateTime(value: string | Date): string {
         timeZone: "UTC",
     })} UTC`;
 }
+
+// a rate stored as a decimal fraction, shown as a percentage: 0.1 -> "10%", 0.075 -> "7.5%"
+export function formatRate(rate: number): string {
+    return `${Number((rate * 100).toFixed(2))}%`;
+}
+
+// "PURCHASE_ORDER" -> "Purchase order"
+export function labelOf(value: string): string {
+    const text = value.toLowerCase().replace(/_/g, " ");
+    return text.charAt(0).toUpperCase() + text.slice(1);
+}

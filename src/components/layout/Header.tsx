@@ -2,20 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Hotel, LogOut, Menu } from "lucide-react";
+import { LogOut, Menu, Warehouse } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/layout/Sidebar";
+import { ROLE_LABELS } from "@/lib/roleLabels";
 import type { Role } from "@/types/user";
 
 type HeaderProps = {
   role: Role;
-};
-
-const ROLE_LABELS: Record<Role, string> = {
-  ADMIN: "Admin",
-  WAREHOUSE_MANAGER: "Warehouse Manager",
-  INVENTORY_STAFF: "Inventory Staff",
-  SALES_STAFF: "Sales Staff",
 };
 
 export default function Header({ role }: HeaderProps) {
@@ -52,9 +46,9 @@ export default function Header({ role }: HeaderProps) {
         href="/"
         aria-label="Home"
       >
-        <Hotel size={32} aria-hidden="true" />
+        <Warehouse size={32} aria-hidden="true" />
         <span className="hidden text-xl font-semibold sm:inline">
-          Hotel Management
+          Cool Warehouses Co.
         </span>
       </Link>
       <div className="ml-auto mr-8 hidden text-muted-foreground sm:block">
