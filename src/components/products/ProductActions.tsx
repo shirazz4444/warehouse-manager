@@ -2,7 +2,9 @@
 
 import ActionButton from "@/components/ui/ActionButton";
 import type { CategoryOption, SupplierOption } from "@/components/common/types";
-import ProductFormDialog, { type ProductItem } from "@/components/products/ProductFormDialog";
+import ProductFormDialog, {
+  type ProductItem,
+} from "@/components/products/ProductFormDialog";
 
 type Props = {
   product: ProductItem & { isActive: boolean };
@@ -12,11 +14,22 @@ type Props = {
 };
 
 // edit, activate/deactivate, and delete (a product with any order, transfer, or stock history can only be deactivated)
-export default function ProductActions({ product, categories, suppliers, redirectAfterDelete }: Props) {
+export default function ProductActions({
+  product,
+  categories,
+  suppliers,
+  redirectAfterDelete,
+}: Props) {
   return (
     <div className="flex flex-col items-stretch gap-1">
-      <ProductFormDialog mode="edit" product={product} categories={categories} suppliers={suppliers} />
+      <ProductFormDialog
+        mode="edit"
+        product={product}
+        categories={categories}
+        suppliers={suppliers}
+      />
       <ActionButton
+        fullWidth
         label={product.isActive ? "Deactivate" : "Activate"}
         url={`/api/products/${encodeURIComponent(product.id)}`}
         method="PATCH"
@@ -25,6 +38,7 @@ export default function ProductActions({ product, categories, suppliers, redirec
         size="xs"
       />
       <ActionButton
+        fullWidth
         label="Delete"
         busyLabel="Deleting..."
         url={`/api/products/${encodeURIComponent(product.id)}`}
