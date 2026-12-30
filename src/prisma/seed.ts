@@ -14,7 +14,7 @@ faker.seed(42); // same data on every run
 // default email domain and password for all users created via the database seeder; loaded from .env (cannot run without it)
 const EMAIL_DOMAIN = process.env.EMAIL_DOMAIN ??
     (() => {
-    throw new Error("EMAIL_DOMAIN is missing from .env");
+        throw new Error("EMAIL_DOMAIN is missing from .env");
     })();
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD ??
     (() => {
@@ -180,6 +180,7 @@ type LedgerRow = {
     quantityAfter: number;
     actorId: string;
     reason: string | null;
+    createdAt: Date; // stock transactions are never edited, so they have no updatedAt
 };
 
 // ---------- catalogs (money in cents) ----------
@@ -519,6 +520,10 @@ const customers = Array.from({ length: CUSTOMER_COUNT }, (_, i) => {
 const balance = new Map<string, number>();
 const minimums = new Map<string, number>();
 const ledger: LedgerRow[] = [];
+// the moment of the stock change being posted: set to each event's date while the events run (see below)
+let clock = new Date(NOW);
+// the first and last time each product in each warehouse had a stock change, for the inventory rows' timestamps
+const pairTimes = new Map<string, { first: Date; last: Date }>();
 const pairKey = (warehouseId: string, productId: string) => `${warehouseId}:${productId}`;
 const onHand = (warehouseId: string, productId: string) => balance.get(pairKey(warehouseId, productId)) ?? 0;
 
@@ -541,6 +546,8 @@ function post(
 
     balance.set(pairKey(warehouseId, productId), after);
     minimumFor(warehouseId, productId);
+    const times = pairTimes.get(pairKey(warehouseId, productId));
+    pairTimes.set(pairKey(warehouseId, productId), { first: times?.first ?? clock, last: clock });
     ledger.push({
         id: randomUUID(),
         warehouseId,
@@ -553,6 +560,7 @@ function post(
         quantityAfter: after,
         actorId,
         reason: ref.reason,
+        createdAt: clock,
     });
 }
 
@@ -1154,7 +1162,13 @@ for (let i = 0; i < MANUAL_OP_COUNT; i++) {
 // ---- run everything that changes stock, oldest first ----
 
 events.sort((a, b) => a.at - b.at);
-for (const event of events) event.run();
+for (const event of events) {
+    clock = new Date(event.at);
+    event.run();
+}
+
+// the write-offs below happen "just now"
+clock = new Date(NOW - 2 * HOUR);
 
 // ---- recent write-offs, so the dashboard has some out-of-stock and low-stock items to show ----
 
@@ -1194,6 +1208,111 @@ const inventoryRows = [...balance.entries()].map(([key, quantity]) => {
     return { id: randomUUID(), warehouseId, productId, quantity, minimumStock: minimumFor(warehouseId, productId) };
 });
 
+// ---------- created/updated timestamps ----------
+// the contract fills createdAt and updatedAt with the moment of insertion unless a value is given, so they're worked out here
+// from the dates the records already carry: products and warehouses exist before anything is ordered from them, a document
+// is created shortly before it is first acted on, and updatedAt is the last time anything happened to it
+
+const minutes = (n: number) => n * 60 * 1000;
+const latest = (...dates: (Date | null | undefined)[]): Date =>
+    new Date(Math.max(...dates.filter((d): d is Date => d instanceof Date).map((d) => d.getTime())));
+
+// created some time in the given range of days ago (master data is never edited, so it was last updated when it was created)
+function masterTimes(fromDaysAgo: number, toDaysAgo: number) {
+    const createdAt = randomTime(-faker.number.int({ min: toDaysAgo, max: fromDaysAgo }));
+    return { createdAt, updatedAt: createdAt };
+}
+
+// the day a document number carries (PO-20261014-K7Q2M9) at a random working time
+function numberDay(number: string): Date {
+    const day = number.split("-")[1];
+    const d = new Date(`${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}T00:00:00.000Z`);
+    d.setUTCHours(faker.number.int({ min: 9, max: 17 }), faker.number.int({ min: 0, max: 59 }));
+    return d;
+}
+
+// when a document was created: on the day its number says, and shortly before it was first acted on
+function createdBefore(number: string, firstAction: Date | null): Date {
+    const byNumber = numberDay(number);
+    const created = firstAction
+        ? new Date(Math.min(byNumber.getTime(), firstAction.getTime() - minutes(faker.number.int({ min: 5, max: 45 }))))
+        : byNumber;
+    return new Date(Math.min(created.getTime(), NOW - HOUR));
+}
+
+// users and warehouses came first, then categories and suppliers, then products
+const userStamps = new Map(userSeeds.map((u) => [u.id, masterTimes(200, 180)]));
+const stampedWarehouses = warehouses.map((w) => ({ ...w, ...masterTimes(200, 180) }));
+const stampedCategories = categories.map((c) => ({ ...c, ...masterTimes(180, 160) }));
+const stampedSuppliers = suppliers.map((s) => ({ ...s, ...masterTimes(180, 160) }));
+const stampedProducts = products.map((p) => ({ ...p, ...masterTimes(160, 120) }));
+
+// purchase orders, and their items (which are created along with the order)
+const poStamps = new Map<string, { createdAt: Date; updatedAt: Date }>();
+const stampedPoRows = poRows.map((o) => {
+    const createdAt = createdBefore(o.orderNumber, o.sentAt ?? o.cancelledAt);
+    const updatedAt = latest(createdAt, o.sentAt, o.approvedAt, o.receivedAt, o.paidAt, o.cancelledAt);
+    poStamps.set(o.id, { createdAt, updatedAt });
+    return { ...o, createdAt, updatedAt };
+});
+const stampedPoItems = poItemRows.map((i) => {
+    const { createdAt } = poStamps.get(i.purchaseOrderId)!;
+    return { ...i, createdAt, updatedAt: createdAt };
+});
+
+// sales orders, their items, and their invoices (an invoice is created when its order is confirmed)
+const soStamps = new Map<string, { createdAt: Date; updatedAt: Date }>();
+const stampedSoRows = soRows.map((o) => {
+    const createdAt = createdBefore(o.orderNumber, o.confirmedAt ?? o.cancelledAt);
+    const updatedAt = latest(createdAt, o.confirmedAt, o.fulfilledAt, o.cancelledAt);
+    soStamps.set(o.id, { createdAt, updatedAt });
+    return { ...o, createdAt, updatedAt };
+});
+const stampedSoItems = soItemRows.map((i) => {
+    const { createdAt } = soStamps.get(i.salesOrderId)!;
+    return { ...i, createdAt, updatedAt: createdAt };
+});
+const confirmedAtOf = new Map(soRows.map((o) => [o.id, o.confirmedAt]));
+const stampedInvoices = invoiceRows.map((inv) => {
+    const createdAt = confirmedAtOf.get(inv.salesOrderId) ?? soStamps.get(inv.salesOrderId)!.createdAt;
+    const updatedAt = latest(createdAt, inv.issuedAt, inv.paidAt, inv.voidedAt);
+    return { ...inv, createdAt, updatedAt };
+});
+
+// transfers and their items
+const transferStamps = new Map<string, { createdAt: Date; updatedAt: Date }>();
+const stampedTransfers = transferRows.map((t) => {
+    const createdAt = createdBefore(t.transferNumber, t.startedAt ?? t.cancelledAt);
+    const updatedAt = latest(createdAt, t.startedAt, t.completedAt, t.cancelledAt);
+    transferStamps.set(t.id, { createdAt, updatedAt });
+    return { ...t, createdAt, updatedAt };
+});
+const stampedTransferItems = transferItemRows.map((i) => {
+    const { createdAt } = transferStamps.get(i.stockTransferId)!;
+    return { ...i, createdAt, updatedAt: createdAt };
+});
+
+// a customer is created shortly before their first order (or some time in the last months if they haven't ordered yet)
+const firstOrderAt = new Map<string, Date>();
+for (const o of stampedSoRows) {
+    const current = firstOrderAt.get(o.customerId);
+    if (!current || o.createdAt < current) firstOrderAt.set(o.customerId, o.createdAt);
+}
+const stampedCustomers = customers.map((c) => {
+    const first = firstOrderAt.get(c.id);
+    const createdAt = first
+        ? new Date(first.getTime() - minutes(faker.number.int({ min: 5, max: 120 })))
+        : randomTime(-faker.number.int({ min: 5, max: 100 }));
+    return { ...c, createdAt, updatedAt: createdAt };
+});
+
+// an inventory row is created by the first stock change in that warehouse and updated by the latest one
+const stampedInventory = inventoryRows.map((r) => {
+    const times = pairTimes.get(pairKey(r.warehouseId, r.productId));
+    const createdAt = times?.first ?? randomTime(-faker.number.int({ min: 30, max: 100 }));
+    return { ...r, createdAt, updatedAt: times?.last ?? createdAt };
+});
+
 // ---------- the seed ----------
 
 async function main() {
@@ -1227,10 +1346,11 @@ async function main() {
             phone: `555-02${String(i + 1).padStart(2, "0")}`,
             role: u.role,
             isActive: u.isActive,
+            ...userStamps.get(u.id)!,
         })),
         (batch) => db.orm.public.User.createAll(batch)
     );
-    await insertAll(warehouses, (batch) => db.orm.public.Warehouse.createAll(batch));
+    await insertAll(stampedWarehouses, (batch) => db.orm.public.Warehouse.createAll(batch));
     await insertAll(
         [...assignedTo.entries()].flatMap(([userId, warehouseIds]) =>
             warehouseIds.map((warehouseId) => ({ id: randomUUID(), userId, warehouseId }))
@@ -1239,23 +1359,23 @@ async function main() {
     );
 
     // ---- catalogs ----
-    await insertAll(categories, (batch) => db.orm.public.Category.createAll(batch));
-    await insertAll(suppliers, (batch) => db.orm.public.Supplier.createAll(batch));
+    await insertAll(stampedCategories, (batch) => db.orm.public.Category.createAll(batch));
+    await insertAll(stampedSuppliers, (batch) => db.orm.public.Supplier.createAll(batch));
     await insertAll(
-        products.map((p) => ({ ...p, imageUrl: null as string | null })),
+        stampedProducts.map((p) => ({ ...p, imageUrl: null as string | null })),
         (batch) => db.orm.public.Product.createAll(batch)
     );
-    await insertAll(customers, (batch) => db.orm.public.Customer.createAll(batch));
-    await insertAll(inventoryRows, (batch) => db.orm.public.WarehouseInventory.createAll(batch));
+    await insertAll(stampedCustomers, (batch) => db.orm.public.Customer.createAll(batch));
+    await insertAll(stampedInventory, (batch) => db.orm.public.WarehouseInventory.createAll(batch));
 
     // ---- purchase orders, then sales orders and their invoices, then transfers (parents before children) ----
-    await insertAll(poRows, (batch) => db.orm.public.PurchaseOrder.createAll(batch));
-    await insertAll(poItemRows, (batch) => db.orm.public.PurchaseOrderItem.createAll(batch));
-    await insertAll(soRows, (batch) => db.orm.public.SalesOrder.createAll(batch));
-    await insertAll(soItemRows, (batch) => db.orm.public.SalesOrderItem.createAll(batch));
-    await insertAll(invoiceRows, (batch) => db.orm.public.Invoice.createAll(batch));
-    await insertAll(transferRows, (batch) => db.orm.public.StockTransfer.createAll(batch));
-    await insertAll(transferItemRows, (batch) => db.orm.public.StockTransferItem.createAll(batch));
+    await insertAll(stampedPoRows, (batch) => db.orm.public.PurchaseOrder.createAll(batch));
+    await insertAll(stampedPoItems, (batch) => db.orm.public.PurchaseOrderItem.createAll(batch));
+    await insertAll(stampedSoRows, (batch) => db.orm.public.SalesOrder.createAll(batch));
+    await insertAll(stampedSoItems, (batch) => db.orm.public.SalesOrderItem.createAll(batch));
+    await insertAll(stampedInvoices, (batch) => db.orm.public.Invoice.createAll(batch));
+    await insertAll(stampedTransfers, (batch) => db.orm.public.StockTransfer.createAll(batch));
+    await insertAll(stampedTransferItems, (batch) => db.orm.public.StockTransferItem.createAll(batch));
 
     // ---- the stock transaction history, in the order the changes happened ----
     await insertAll(ledger, (batch) => db.orm.public.StockTransaction.createAll(batch));
